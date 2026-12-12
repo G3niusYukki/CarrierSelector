@@ -41,6 +41,15 @@ jobs:
           make install >/tmp/tkinst.log 2>&1 || { echo TKINST_FAILED; tail -40 /tmp/tkinst.log; exit 1; }
           echo "--- tk prefix:"; ls /tmp/tkbuild/lib
           ldd /tmp/tkbuild/lib/libtcl9tk9.0.so | grep -Ei 'Xft|fontconfig|not found'
+          echo "--- own wish fontsystem:"; xvfb-run -a /tmp/tkbuild/bin/wish9.0 <<'WISH' || true
+          puts "fs=[::tk::pkgconfig get fontsystem]"
+          puts "families=[lrange [font families] 0 8]"
+          set f [font create -family "DejaVu Sans" -size 12 -weight bold]
+          puts "actual=[font actual $f]"
+          puts "measure=[font measure $f [string repeat "Очень длинное сообщение о проверке пакета " 30]]"
+          exit
+          WISH
+          echo "--- strings xft:"; strings /tmp/tkbuild/lib/libtcl9tk9.0.so | grep -ci xft || true
           echo "--- _tkinter dependencies:"; ldd "$GITHUB_WORKSPACE"/.runtime/python/lib/python3.14/lib-dynload/_tkinter*.so | grep -Ei 'tcl|tk|not found' || true
           echo "--- _tkinter needed:"; readelf -d "$GITHUB_WORKSPACE"/.runtime/python/lib/python3.14/lib-dynload/_tkinter*.so | grep -i needed || true
           LD_LIBRARY_PATH=/tmp/tkbuild/lib TCL_LIBRARY=/tmp/tkbuild/lib/tcl9.0 TK_LIBRARY=/tmp/tkbuild/lib/tk9.0 xvfb-run -a "$GITHUB_WORKSPACE/$PY" - <<'PY'
