@@ -49,8 +49,8 @@ jobs:
           echo "--- out libs:"; ls /tmp/mlout/lib | head
           echo "--- glibc versions:"; for f in /tmp/mlout/lib/libtcl9.0.so /tmp/mlout/lib/libtcl9tk9.0.so; do echo "$f: $(objdump -T $f | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1)"; done
           ldd /tmp/mlout/lib/libtcl9tk9.0.so | grep -Ei "Xft|fontconfig|not found"
-          cp /tmp/mlout/lib/libtcl9.0.so /tmp/mlout/lib/libtcl9tk9.0.so .runtime/python/lib/
-          echo "--- runtime tcl dirs:"; ls -d .runtime/python/lib/tcl9.0 .runtime/python/lib/tk9.0
+          cp /tmp/mlout/lib/libtcl9.0.so /tmp/mlout/lib/libtcl9tk9.0.so "$GITHUB_WORKSPACE/.runtime/python/lib/"
+          echo "--- runtime tcl dirs:"; ls -d "$GITHUB_WORKSPACE/.runtime/python/lib/tcl9.0" "$GITHUB_WORKSPACE/.runtime/python/lib/tk9.0"
           TCL_LIBRARY="$PWD/.runtime/python/lib/tcl9.0" TK_LIBRARY="$PWD/.runtime/python/lib/tk9.0" xvfb-run -a "$GITHUB_WORKSPACE/$PY" - <<'PY'
           import tkinter as tk
           from tkinter import font as tkfont
