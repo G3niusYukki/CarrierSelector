@@ -78,5 +78,9 @@ jobs:
           xvfb-run -a "$GITHUB_WORKSPACE/$PY" -m unittest -v \
             test_gui_adaptive_layout.AdaptiveLayoutTests.test_default_font_pages_fit_the_startup_window \
             test_gui_adaptive_layout.AdaptiveLayoutTests.test_pages_fit_the_minimum_width_without_page_scroll \
-            test_gui_adaptive_layout.AdaptiveLayoutTests.test_journal_tools_reflow_without_clipping
+            test_gui_adaptive_layout.AdaptiveLayoutTests.test_journal_tools_reflow_without_clipping \
+            test_gui_adaptive_layout.AdaptiveLayoutTests.test_pinned_controls_stay_visible_at_minimum_height \
+            test_gui_adaptive_layout.AdaptiveLayoutTests.test_primary_actions_sit_at_the_right_edge \
+            test_gui_adaptive_layout.AdaptiveLayoutTests.test_secondary_controls_stay_inside_at_limited_width \
+            test_gui_adaptive_layout.AdaptiveLayoutTests.test_work_area_shrinks_before_controls_disappear
           echo TESTS_EXIT=$?
