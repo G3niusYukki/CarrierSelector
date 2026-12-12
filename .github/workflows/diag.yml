@@ -30,10 +30,14 @@ jobs:
           echo 'd7a146d2917eb8b5cc95276dbf0e3d03c7464d2b19c1675357857c989301dbb4  tk.tgz' | sha256sum -c -
           tar -xzf tcl.tgz; tar -xzf tk.tgz
           cd tcl9.0.4/unix && ./configure --prefix=/tmp/tkbuild --enable-shared >/dev/null && make -j"$(nproc)" >/dev/null
-          patchelf --set-rpath '$ORIGIN' /tmp/tksrc/tcl9.0.4/unix/tclsh
+          echo "--- tcl build dir:"; ls -la /tmp/tksrc/tcl9.0.4/unix | grep -E "tclsh|libtcl" || true
+          echo "--- locate libtcl:"; find /tmp/tksrc -name "libtcl9.0*" 2>/dev/null || true
+          echo "--- tclsh rpath before:"; patchelf --print-rpath /tmp/tksrc/tcl9.0.4/unix/tclsh || true
+          patchelf --set-rpath '$ORIGIN' /tmp/tksrc/tcl9.0.4/unix/tclsh || echo PATCHFAIL=$?
+          echo "--- tclsh rpath after:"; patchelf --print-rpath /tmp/tksrc/tcl9.0.4/unix/tclsh || true
+          echo "--- ldd tclsh:"; ldd /tmp/tksrc/tcl9.0.4/unix/tclsh | grep -E "tcl|not found" || true
           export LD_LIBRARY_PATH=/tmp/tksrc/tcl9.0.4/unix
-          find /tmp/tksrc/tcl9.0.4 /tmp/tkbuild -name "libtcl9.0.so*" -o -name "tclsh*" | head -10
-          ls /tmp/tkbuild/bin
+          echo "--- tclsh runs:"; /tmp/tksrc/tcl9.0.4/unix/tclsh <<< 'puts [info patchlevel]' || echo TCLSHFAIL=$?
           printf '%s\n' '#!/bin/sh' 'LD_LIBRARY_PATH=/tmp/tksrc/tcl9.0.4/unix exec /tmp/tksrc/tcl9.0.4/unix/tclsh "$@"' > /tmp/tclsh-native
           chmod +x /tmp/tclsh-native
           export TCLSH_NATIVE=/tmp/tclsh-native
