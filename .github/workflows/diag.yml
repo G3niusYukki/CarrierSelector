@@ -65,3 +65,60 @@ jobs:
                           stack.append((prefix+str(i)+':',child,depth+1))
           root.destroy()
           PY
+  linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: release/7.0.0
+      - name: Install the pinned runtime
+        id: runtime
+        uses: ./.github/actions/runtime
+        with:
+          runtime-key: linux-x64
+          build-tcltk: "false"
+      - name: Install dependencies
+        env:
+          PY: ${{ steps.runtime.outputs.python }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb fonts-dejavu-core
+          "$GITHUB_WORKSPACE/$PY" -m pip install --disable-pip-version-check -r requirements-build.txt
+      - name: Probe layout widths
+        env:
+          PY: ${{ steps.runtime.outputs.python }}
+          PYTHONUTF8: "1"
+        run: |
+          set -euo pipefail
+          xvfb-run -a "$GITHUB_WORKSPACE/$PY" - <<'PY'
+          import time
+          import tkinter as tk
+          from gui_app import Window
+          from gui_backend import Engine
+          from test_gui_backend import FakeCore
+          core=FakeCore(); root=tk.Tk(); root.geometry('1200x780+60+60')
+          app=Window(root,Engine(core),autoload=False); app.set_view(app.engine.refresh()); root.update()
+          def settle():
+              for _ in range(30):
+                  root.update(); time.sleep(0.02)
+          for size in (11,18):
+              app.font_size.set(size); app.configure_style(); settle()
+              width,height=root.minsize(); root.geometry(f'{width}x{height}'); settle()
+              print('size',size,'screen',root.winfo_screenwidth(),'window',root.winfo_width(),root.winfo_height(),'canvas',app.host_canvas.winfo_width())
+              for page in ('Пакеты','Журнал операций','Настройки'):
+                  app.show_page(page); settle()
+                  print(' page',page,'canvas',app.host_canvas.winfo_width(),'host_req',app.page_host.winfo_reqwidth(),'hscroll',app.host_hscroll.winfo_ismapped())
+                  stack=[('',app.page_host,0)]
+                  while stack:
+                      prefix,w,depth=stack.pop(0)
+                      if depth<=5 and w.winfo_reqwidth()>app.host_canvas.winfo_width()-20:
+                          text=''
+                          try: text=str(w.cget('text'))[:25]
+                          except Exception: pass
+                          print('  req',prefix+w.winfo_class(),repr(text),w.winfo_reqwidth())
+                      if depth<5:
+                          for i,child in enumerate(w.winfo_children()):
+                              stack.append((prefix+str(i)+':',child,depth+1))
+          root.destroy()
+          PY
