@@ -51,15 +51,17 @@ jobs:
           for page in ('Пакеты','Журнал операций','APN и MMS'):
               app.show_page(page); settle()
               print('page',page,'canvas',app.host_canvas.winfo_width(),'host_req',app.page_host.winfo_reqwidth(),'hscroll',app.host_hscroll.winfo_ismapped())
-              stack=[('',app.page_host)]
+              stack=[('',app.page_host,0)]
               while stack:
-                  prefix,w=stack.pop(0)
-                  if w.winfo_reqwidth()>app.host_canvas.winfo_width()+1:
+                  prefix,w,depth=stack.pop(0)
+                  if depth<=5:
                       text=''
                       try: text=str(w.cget('text'))[:30]
                       except Exception: pass
-                      print('  wide',prefix+w.winfo_class(),repr(text),w.winfo_reqwidth())
-                  for i,child in enumerate(w.winfo_children()):
-                      stack.append((prefix+str(i)+':',child))
+                      reqw=w.winfo_reqwidth()
+                      if reqw>app.host_canvas.winfo_width()-40:
+                          print('  req',prefix+w.winfo_class(),repr(text),reqw,w.winfo_reqheight())
+                      for i,child in enumerate(w.winfo_children()):
+                          stack.append((prefix+str(i)+':',child,depth+1))
           root.destroy()
           PY
