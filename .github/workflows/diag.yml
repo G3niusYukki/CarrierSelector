@@ -31,7 +31,7 @@ jobs:
           tar -xzf tcl.tgz; tar -xzf tk.tgz
           cd tcl9.0.4/unix && ./configure --prefix=/tmp/tkbuild --enable-shared >/dev/null && make -j"$(nproc)" >/dev/null && make install >/dev/null
           export LD_LIBRARY_PATH=/tmp/tksrc/tcl9.0.4/unix
-export TCLSH_NATIVE=/tmp/tksrc/tcl9.0.4/unix/tclsh
+          export TCLSH_NATIVE=/tmp/tksrc/tcl9.0.4/unix/tclsh
           cd ../../tk9.0.4/unix && ./configure --prefix=/tmp/tkbuild --with-tcl=/tmp/tksrc/tcl9.0.4/unix --enable-shared --enable-xft >/dev/null && make -j"$(nproc)" >/dev/null && make install >/dev/null
           ldd /tmp/tkbuild/lib/libtk9.0.so | grep -Ei 'Xft|fontconfig|not found'
           LD_LIBRARY_PATH=/tmp/tkbuild/lib xvfb-run -a "$PY" - <<'PY'
