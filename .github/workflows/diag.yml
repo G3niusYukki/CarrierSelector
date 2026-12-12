@@ -55,7 +55,13 @@ jobs:
           for b in tools.grid_slaves():
               print(' tool',repr(str(b.cget('text'))[:30]),'req',b.winfo_reqwidth(),'grid',b.grid_info())
           settle()
-          print('journal after idle canvas',app.host_canvas.winfo_width(),'req',app.page_host.winfo_reqwidth(),'hscroll',app.host_hscroll.winfo_ismapped())
+          canvas=app.host_canvas
+          item=app.page_host_window
+          print('journal after idle canvas',canvas.winfo_width(),'req',app.page_host.winfo_reqwidth(),'hscroll',app.host_hscroll.winfo_ismapped())
+          print(' scrollbar',str(app.host_hscroll),'manager',repr(app.host_hscroll.winfo_manager()),'mapped',app.host_hscroll.winfo_ismapped())
+          print(' canvas',str(canvas),'region',canvas.cget('scrollregion'),'xview',canvas.xview(),'item width',canvas.itemcget(item,'width'))
+          root.update(); time.sleep(0.2); root.update()
+          print(' after update mapped',app.host_hscroll.winfo_ismapped(),'region',canvas.cget('scrollregion'),'xview',canvas.xview(),'item width',canvas.itemcget(item,'width'))
           app.font_size.set(18); app.configure_style(); settle()
           app.show_page('Настройки'); settle()
           print('settings canvas',app.host_canvas.winfo_width(),'req',app.page_host.winfo_reqwidth(),'hscroll',app.host_hscroll.winfo_ismapped())
