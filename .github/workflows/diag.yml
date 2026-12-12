@@ -41,9 +41,14 @@ jobs:
           printf '%s\n' '#!/bin/sh' 'LD_LIBRARY_PATH=/tmp/tksrc/tcl9.0.4/unix exec /tmp/tksrc/tcl9.0.4/unix/tclsh "$@"' > /tmp/tclsh-native
           chmod +x /tmp/tclsh-native
           export TCLSH_NATIVE=/tmp/tclsh-native
-          cd ../../tk9.0.4/unix && ./configure --prefix=/tmp/tkbuild --with-tcl=/tmp/tksrc/tcl9.0.4/unix --enable-shared --enable-xft --disable-zipfs >/dev/null && make -j"$(nproc)" TCLSH_PROG=/tmp/tclsh-native TCLSH=/tmp/tclsh-native >/dev/null && make install TCLSH_PROG=/tmp/tclsh-native >/dev/null
-          ldd /tmp/tkbuild/lib/libtk9.0.so | grep -Ei 'Xft|fontconfig|not found'
-          LD_LIBRARY_PATH=/tmp/tkbuild/lib xvfb-run -a "$PY" - <<'PY'
+          cd /tmp/tksrc/tk9.0.4/unix
+          ./configure --prefix=/tmp/tkbuild --with-tcl=/tmp/tksrc/tcl9.0.4/unix --enable-shared --enable-xft --disable-zipfs >/tmp/tkconf.log 2>&1 || { echo CONFIGURE_FAILED; tail -40 /tmp/tkconf.log; exit 1; }
+          LD_LIBRARY_PATH=/tmp/tksrc/tcl9.0.4/unix make -j"$(nproc)" >/tmp/tkmake.log 2>&1 || { echo MAKE_FAILED; tail -60 /tmp/tkmake.log; exit 1; }
+          echo "--- tk build libs:"; ls -la /tmp/tksrc/tk9.0.4/unix | grep -E "libtk|wish" | head -10
+          make install >/tmp/tkinst.log 2>&1 || { echo INSTALL_FAILED; tail -40 /tmp/tkinst.log; exit 1; }
+          echo "--- prefix libs:"; find /tmp/tkbuild -maxdepth 2 -name "libtk*" -o -maxdepth 2 -name "libtcl*" | head
+          ldd /tmp/tksrc/tk9.0.4/unix/libtk9.0.so | grep -Ei 'Xft|fontconfig|not found'
+          LD_LIBRARY_PATH=/tmp/tksrc/tk9.0.4/unix:/tmp/tksrc/tcl9.0.4/unix TCL_LIBRARY=/tmp/tksrc/tcl9.0.4/library TK_LIBRARY=/tmp/tksrc/tk9.0.4/library xvfb-run -a "$PY" - <<'PY'
           import tkinter as tk
           from tkinter import font as tkfont
           r=tk.Tk(); r.withdraw()
