@@ -1,0 +1,41 @@
+name: Tk diagnostics
+on:
+  push:
+    branches: [debug/**]
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Install the pinned runtime
+        id: runtime
+        uses: ./.github/actions/runtime
+        with:
+          runtime-key: linux-x64
+          build-tcltk: "false"
+      - name: Print Tk font and measurement behavior
+        env:
+          PY: ${{ steps.runtime.outputs.python }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update && sudo apt-get install -y xvfb
+          xvfb-run -a "$PY" - <<'PY'
+          import tkinter as tk
+          from tkinter import font as tkfont
+          r=tk.Tk(); r.withdraw()
+          print('tk', r.tk.call('info','patchlevel'))
+          fam=tkfont.nametofont('TkDefaultFont',root=r).actual('family')
+          print('family',repr(fam))
+          f=tkfont.Font(root=r,family=fam,size=12,weight='bold')
+          print('auto name',f.name,'configure',r.tk.call('font','configure',f.name),'actual',f.actual())
+          r.tk.call('font','create','DiagNamed','-family',fam,'-size',12,'-weight','bold')
+          print('named configure',r.tk.call('font','configure','DiagNamed'),'actual',r.tk.call('font','actual','DiagNamed'))
+          t='Очень длинное сообщение о проверке пакета '*30
+          one=tkfont.nametofont('TkDefaultFont',root=r)
+          print('len',len(t),'measure_full',one.measure(t),'chunks',sum(one.measure(t[i:i+64]) for i in range(0,len(t),64)))
+          print('sample64',one.measure(t[:64]))
+          r.destroy()
+          PY
