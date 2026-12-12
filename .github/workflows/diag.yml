@@ -33,7 +33,12 @@ jobs:
           export LD_LIBRARY_PATH=/tmp/tksrc/tcl9.0.4/unix
           find /tmp/tksrc/tcl9.0.4 /tmp/tkbuild -name "libtcl9.0.so*" -o -name "tclsh*" | head -10
           ls /tmp/tkbuild/bin
-          export TCLSH_NATIVE=/tmp/tksrc/tcl9.0.4/unix/tclsh
+          cat > /tmp/tclsh-native <<'SH'
+#!/bin/sh
+LD_LIBRARY_PATH=/tmp/tksrc/tcl9.0.4/unix exec /tmp/tksrc/tcl9.0.4/unix/tclsh "$@"
+SH
+          chmod +x /tmp/tclsh-native
+          export TCLSH_NATIVE=/tmp/tclsh-native
           cd ../../tk9.0.4/unix && ./configure --prefix=/tmp/tkbuild --with-tcl=/tmp/tksrc/tcl9.0.4/unix --enable-shared --enable-xft --disable-zipfs >/dev/null && make -j"$(nproc)" >/dev/null && make install >/dev/null
           ldd /tmp/tkbuild/lib/libtk9.0.so | grep -Ei 'Xft|fontconfig|not found'
           LD_LIBRARY_PATH=/tmp/tkbuild/lib xvfb-run -a "$PY" - <<'PY'
