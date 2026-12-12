@@ -49,6 +49,8 @@ jobs:
           r=tk.Tk(); r.withdraw()
           fam=tkfont.nametofont('TkDefaultFont',root=r).actual('family')
           print('patchlevel',r.tk.call('info','patchlevel'))
+          print('fontsystem',r.tk.eval('::tk::pkgconfig get fontsystem'))
+          print('maps',[l.strip().split()[-1] for l in open('/proc/self/maps') if 'libtcl' in l])
           print('family',repr(fam))
           print('families',sorted(str(x) for x in r.tk.call('font','families'))[:15])
           f=tkfont.Font(root=r,family='DejaVu Sans',size=12,weight='bold')
