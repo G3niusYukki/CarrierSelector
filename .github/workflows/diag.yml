@@ -16,28 +16,33 @@ jobs:
         with:
           runtime-key: linux-x64
           build-tcltk: "false"
-      - name: Probe synthetic wheel delivery
+      - name: Probe wheel delivery
         env:
           PY: ${{ steps.runtime.outputs.python }}
         run: |
           set -euo pipefail
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb xdotool
           xvfb-run -a "$GITHUB_WORKSPACE/$PY" - <<'PY'
-          import tkinter as tk
-          r=tk.Tk(); r.withdraw()
-          t=tk.Text(r); t.pack(); t.insert('end', '\n'.join('line %d' % i for i in range(300)))
-          t.see('end'); r.update()
+          import subprocess, tkinter as tk, time
+          r=tk.Tk(); r.geometry('400x300+0+0')
+          t=tk.Text(r); t.pack(fill='both',expand=True); t.insert('end', '\n'.join('line %d' % i for i in range(300)))
+          t.see('end'); r.update(); time.sleep(0.2); r.update()
           seen=[]
-          t.bind('<Button-4>', lambda e: seen.append((e.num, e.state, e.delta)), add='+')
-          before=t.yview()
-          t.event_generate('<Button-4>', x=10, y=10, state=0)
-          r.update()
+          for n in (4,5,6,7):
+              t.bind('<Button-%d>' % n, lambda e, n=n: seen.append((n, e.num)), add='+')
           print('windowingsystem', r.tk.call('tk','windowingsystem'))
-          print('seen', seen)
-          print('yview', before, t.yview())
+          for n in (4,5,6,7):
+              seen.clear(); t.event_generate('<Button-%d>' % n, x=10, y=10, state=0); r.update()
+              print('generate', n, seen)
           seen.clear()
-          t.event_generate('<ButtonPress-4>', x=10, y=10, state=0)
-          r.update()
-          print('press seen', seen, 'yview', t.yview())
+          subprocess.run(['xdotool','mousemove','100','100','click','4'], check=True)
+          for _ in range(20):
+              r.update(); time.sleep(0.02)
+          print('real click 4', seen, 'yview', t.yview())
+          seen.clear()
+          subprocess.run(['xdotool','click','5'], check=True)
+          for _ in range(20):
+              r.update(); time.sleep(0.02)
+          print('real click 5', seen, 'yview', t.yview())
           r.destroy()
           PY
