@@ -102,9 +102,12 @@ jobs:
           def settle():
               for _ in range(30):
                   root.update(); time.sleep(0.02)
-          for size in (11,18):
+          for size,geom in ((11,'1000x640'),(18,None)):
               app.font_size.set(size); app.configure_style(); settle()
-              width,height=root.minsize(); root.geometry(f'{width}x{height}'); settle()
+              if geom: root.geometry(geom)
+              else:
+                  width,height=root.minsize(); root.geometry(f'{width}x{height}')
+              settle()
               print('size',size,'screen',root.winfo_screenwidth(),'window',root.winfo_width(),root.winfo_height(),'canvas',app.host_canvas.winfo_width())
               for page in ('Пакеты','Журнал операций','Настройки'):
                   app.show_page(page); settle()
@@ -117,7 +120,7 @@ jobs:
                           try: text=str(w.cget('text'))[:25]
                           except Exception: pass
                           print('  req',prefix+w.winfo_class(),repr(text),w.winfo_reqwidth())
-                      if depth<5:
+                      if depth<6:
                           for i,child in enumerate(w.winfo_children()):
                               stack.append((prefix+str(i)+':',child,depth+1))
           root.destroy()
