@@ -62,6 +62,19 @@ jobs:
           print(' canvas',str(canvas),'region',canvas.cget('scrollregion'),'xview',canvas.xview(),'item width',canvas.itemcget(item,'width'))
           root.update(); time.sleep(0.2); root.update()
           print(' after update mapped',app.host_hscroll.winfo_ismapped(),'region',canvas.cget('scrollregion'),'xview',canvas.xview(),'item width',canvas.itemcget(item,'width'))
+          app.show_page('Загрузка пакетов'); settle()
+          print('download canvas',app.host_canvas.winfo_width(),'req',app.page_host.winfo_reqwidth(),'hscroll',app.host_hscroll.winfo_ismapped())
+          stack=[('',app.page_host,0)]
+          while stack:
+              prefix,w,depth=stack.pop(0)
+              if depth<=5 and w.winfo_reqwidth()>app.host_canvas.winfo_width()-20:
+                  text=''
+                  try: text=str(w.cget('text'))[:30]
+                  except Exception: pass
+                  print('  dwide',prefix+w.winfo_class(),repr(text),w.winfo_reqwidth())
+              if depth<5:
+                  for i,child in enumerate(w.winfo_children()):
+                      stack.append((prefix+str(i)+':',child,depth+1))
           app.font_size.set(18); app.configure_style(); settle()
           app.show_page('Настройки'); settle()
           print('settings canvas',app.host_canvas.winfo_width(),'req',app.page_host.winfo_reqwidth(),'hscroll',app.host_hscroll.winfo_ismapped())
