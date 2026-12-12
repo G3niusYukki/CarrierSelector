@@ -7,7 +7,7 @@ permissions:
 jobs:
   diag:
     runs-on: ubuntu-22.04
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - name: Install the pinned runtime
@@ -16,30 +16,32 @@ jobs:
         with:
           runtime-key: linux-x64
           build-tcltk: "false"
-      - name: Print Tk font and measurement behavior
+      - name: Build Tk 9.0.4 with Xft and print families
         env:
           PY: ${{ steps.runtime.outputs.python }}
         run: |
           set -euo pipefail
-          sudo apt-get update && sudo apt-get install -y xvfb fonts-dejavu-core
-          echo "== fc-list"; fc-list | head -5; echo "== ldd"; find .runtime/python -name "libtk9.0*.so" -o -name "_tkinter*.so" | head -5 | xargs -r ldd | grep -Ei "Xft|fontconfig|tk9|not found" | head -20
-          xvfb-run -a "$PY" - <<'PY'
+          sudo apt-get update
+          sudo apt-get install -y xvfb build-essential libx11-dev libxft-dev libfontconfig1-dev libxext-dev libxrender-dev
+          mkdir -p /tmp/tksrc && cd /tmp/tksrc
+          curl -fL -o tcl.tgz https://prdownloads.sourceforge.net/tcl/tcl9.0.4-src.tar.gz
+          curl -fL -o tk.tgz https://prdownloads.sourceforge.net/tcl/tk9.0.4-src.tar.gz
+          echo 'd0aed49230bc02a65c1e0229e65f34590a4b037ec40d546f32573b467f7551ea  tcl.tgz' | sha256sum -c -
+          echo 'd7a146d2917eb8b5cc95276dbf0e3d03c7464d2b19c1675357857c989301dbb4  tk.tgz' | sha256sum -c -
+          tar -xzf tcl.tgz; tar -xzf tk.tgz
+          cd tcl9.0.4/unix && ./configure --prefix=/tmp/tkbuild --enable-shared --disable-zipfs >/dev/null && make -j"$(nproc)" >/dev/null && make install >/dev/null
+          cd ../../tk9.0.4/unix && ./configure --prefix=/tmp/tkbuild --with-tcl=/tmp/tksrc/tcl9.0.4/unix --enable-shared --disable-zipfs --enable-xft >/dev/null && make -j"$(nproc)" >/dev/null && make install >/dev/null
+          ldd /tmp/tkbuild/lib/libtk9.0.so | grep -Ei 'Xft|fontconfig|not found'
+          LD_LIBRARY_PATH=/tmp/tkbuild/lib xvfb-run -a "$PY" - <<'PY'
           import tkinter as tk
           from tkinter import font as tkfont
           r=tk.Tk(); r.withdraw()
-          print('tk', r.tk.call('info','patchlevel'))
           fam=tkfont.nametofont('TkDefaultFont',root=r).actual('family')
           print('family',repr(fam))
-          print('families',sorted(str(x) for x in r.tk.call('font','families'))[:40])
-          try: print('fontsystem',r.tk.call('tk','pkgconfig','get','fontsystem'))
-          except Exception as e: print('fontsystem err',e)
+          print('families',sorted(str(x) for x in r.tk.call('font','families'))[:15])
           f=tkfont.Font(root=r,family=fam,size=12,weight='bold')
-          print('auto name',f.name,'configure',r.tk.call('font','configure',f.name),'actual',f.actual())
-          r.tk.call('font','create','DiagNamed','-family',fam,'-size',12,'-weight','bold')
-          print('named configure',r.tk.call('font','configure','DiagNamed'),'actual',r.tk.call('font','actual','DiagNamed'))
+          print('actual',f.actual())
           t='Очень длинное сообщение о проверке пакета '*30
-          one=tkfont.nametofont('TkDefaultFont',root=r)
-          print('len',len(t),'measure_full',one.measure(t),'chunks',sum(one.measure(t[i:i+64]) for i in range(0,len(t),64)))
-          print('sample64',one.measure(t[:64]))
+          print('len',len(t),'measure',sum(tkfont.nametofont('TkDefaultFont',root=r).measure(t[i:i+64]) for i in range(0,len(t),64)))
           r.destroy()
           PY
