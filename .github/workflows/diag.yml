@@ -31,7 +31,7 @@ jobs:
           tar -xzf tcl.tgz; tar -xzf tk.tgz
           docker run --rm -v /tmp/tksrc:/src -v /tmp/mlout:/out quay.io/pypa/manylinux2014_x86_64 bash -c '
             set -euo pipefail
-            yum install -y -q libXft-devel libX11-devel libXext-devel libXrender-devel fontconfig-devel >/dev/null
+            yum install -y -q libXft-devel libX11-devel libXext-devel libXrender-devel fontconfig-devel zip >/dev/null
             cd /tmp && rm -rf b && mkdir b && cd b
             tar -xzf /src/tcl.tgz; tar -xzf /src/tk.tgz
             cd tcl9.0.4/unix
