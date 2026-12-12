@@ -22,6 +22,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update && sudo apt-get install -y xvfb fonts-dejavu-core
+          echo "== fc-list"; fc-list | head -5; echo "== ldd"; find .runtime/python -name "libtk9.0*.so" -o -name "_tkinter*.so" | head -5 | xargs -r ldd | grep -Ei "Xft|fontconfig|tk9|not found" | head -20
           xvfb-run -a "$PY" - <<'PY'
           import tkinter as tk
           from tkinter import font as tkfont
