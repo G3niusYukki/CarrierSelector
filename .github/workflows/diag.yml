@@ -29,33 +29,26 @@ jobs:
           echo 'd0aed49230bc02a65c1e0229e65f34590a4b037ec40d546f32573b467f7551ea  tcl.tgz' | sha256sum -c -
           echo 'd7a146d2917eb8b5cc95276dbf0e3d03c7464d2b19c1675357857c989301dbb4  tk.tgz' | sha256sum -c -
           tar -xzf tcl.tgz; tar -xzf tk.tgz
-          cd tcl9.0.4/unix && ./configure --prefix=/tmp/tkbuild --enable-shared >/dev/null && LD_LIBRARY_PATH=/tmp/tksrc/tcl9.0.4/unix make -j"$(nproc)" >/dev/null
-          echo "--- tcl build dir:"; ls -la /tmp/tksrc/tcl9.0.4/unix | grep -E "tclsh|libtcl" || true
-          echo "--- locate libtcl:"; find /tmp/tksrc -name "libtcl9.0*" 2>/dev/null || true
-          echo "--- tclsh rpath before:"; patchelf --print-rpath /tmp/tksrc/tcl9.0.4/unix/tclsh || true
-          patchelf --set-rpath '$ORIGIN' /tmp/tksrc/tcl9.0.4/unix/tclsh || echo PATCHFAIL=$?
-          echo "--- tclsh rpath after:"; patchelf --print-rpath /tmp/tksrc/tcl9.0.4/unix/tclsh || true
-          echo "--- ldd tclsh:"; ldd /tmp/tksrc/tcl9.0.4/unix/tclsh | grep -E "tcl|not found" || true
-          export LD_LIBRARY_PATH=/tmp/tksrc/tcl9.0.4/unix
-          echo "--- tclsh runs:"; /tmp/tksrc/tcl9.0.4/unix/tclsh <<< 'puts [info patchlevel]' || echo TCLSHFAIL=$?
-          printf '%s\n' '#!/bin/sh' 'LD_LIBRARY_PATH=/tmp/tksrc/tcl9.0.4/unix exec /tmp/tksrc/tcl9.0.4/unix/tclsh "$@"' > /tmp/tclsh-native
-          chmod +x /tmp/tclsh-native
-          export TCLSH_NATIVE=/tmp/tclsh-native
+          cd /tmp/tksrc/tcl9.0.4/unix
+          ./configure --prefix=/tmp/tkbuild --enable-shared >/tmp/tclconf.log 2>&1 || { echo TCLCONF_FAILED; tail -40 /tmp/tclconf.log; exit 1; }
+          LD_LIBRARY_PATH=/tmp/tksrc/tcl9.0.4/unix make -j"$(nproc)" >/tmp/tclmake.log 2>&1 || { echo TCLMAKE_FAILED; tail -60 /tmp/tclmake.log; exit 1; }
+          LD_LIBRARY_PATH=/tmp/tksrc/tcl9.0.4/unix make install >/tmp/tclinst.log 2>&1 || { echo TCLINST_FAILED; tail -40 /tmp/tclinst.log; exit 1; }
+          echo "--- tcl prefix:"; ls /tmp/tkbuild/bin /tmp/tkbuild/lib | head -20
+          /tmp/tkbuild/bin/tclsh9.0 <<< 'puts [info patchlevel],[info library]' || { echo INSTALLED_TCLSH_FAILED; ldd /tmp/tkbuild/bin/tclsh9.0; exit 1; }
           cd /tmp/tksrc/tk9.0.4/unix
-          ./configure --prefix=/tmp/tkbuild --with-tcl=/tmp/tksrc/tcl9.0.4/unix --enable-shared --enable-xft --disable-zipfs >/tmp/tkconf.log 2>&1 || { echo CONFIGURE_FAILED; tail -40 /tmp/tkconf.log; exit 1; }
-          LD_LIBRARY_PATH=/tmp/tksrc/tcl9.0.4/unix make -j"$(nproc)" >/tmp/tkmake.log 2>&1 || { echo MAKE_FAILED; tail -60 /tmp/tkmake.log; exit 1; }
-          echo "--- tk build libs:"; ls -la /tmp/tksrc/tk9.0.4/unix | grep -E "libtk|wish" | head -10
-          make install >/tmp/tkinst.log 2>&1 || { echo INSTALL_FAILED; tail -40 /tmp/tkinst.log; exit 1; }
-          echo "--- prefix libs:"; find /tmp/tkbuild -maxdepth 2 -name "libtk*" -o -maxdepth 2 -name "libtcl*" | head
-          ldd /tmp/tksrc/tk9.0.4/unix/libtk9.0.so | grep -Ei 'Xft|fontconfig|not found'
-          LD_LIBRARY_PATH=/tmp/tksrc/tk9.0.4/unix:/tmp/tksrc/tcl9.0.4/unix TCL_LIBRARY=/tmp/tksrc/tcl9.0.4/library TK_LIBRARY=/tmp/tksrc/tk9.0.4/library xvfb-run -a "$PY" - <<'PY'
+          ./configure --prefix=/tmp/tkbuild --with-tcl=/tmp/tkbuild/lib --enable-shared --enable-xft >/tmp/tkconf.log 2>&1 || { echo TkCONF_FAILED; tail -40 /tmp/tkconf.log; exit 1; }
+          make -j"$(nproc)" >/tmp/tkmake.log 2>&1 || { echo TKMAKE_FAILED; tail -60 /tmp/tkmake.log; exit 1; }
+          make install >/tmp/tkinst.log 2>&1 || { echo TKINST_FAILED; tail -40 /tmp/tkinst.log; exit 1; }
+          echo "--- tk prefix:"; ls /tmp/tkbuild/lib
+          ldd /tmp/tkbuild/lib/libtcl9tk9.0.so | grep -Ei 'Xft|fontconfig|not found'
+          LD_LIBRARY_PATH=/tmp/tkbuild/lib TCL_LIBRARY=/tmp/tkbuild/lib/tcl9.0 TK_LIBRARY=/tmp/tkbuild/lib/tk9.0 xvfb-run -a "$PY" - <<'PY'
           import tkinter as tk
           from tkinter import font as tkfont
           r=tk.Tk(); r.withdraw()
           fam=tkfont.nametofont('TkDefaultFont',root=r).actual('family')
           print('family',repr(fam))
           print('families',sorted(str(x) for x in r.tk.call('font','families'))[:15])
-          f=tkfont.Font(root=r,family=fam,size=12,weight='bold')
+          f=tkfont.Font(root=r,family='DejaVu Sans',size=12,weight='bold')
           print('actual',f.actual())
           t='Очень длинное сообщение о проверке пакета '*30
           print('len',len(t),'measure',sum(tkfont.nametofont('TkDefaultFont',root=r).measure(t[i:i+64]) for i in range(0,len(t),64)))
