@@ -41,11 +41,14 @@ jobs:
           make install >/tmp/tkinst.log 2>&1 || { echo TKINST_FAILED; tail -40 /tmp/tkinst.log; exit 1; }
           echo "--- tk prefix:"; ls /tmp/tkbuild/lib
           ldd /tmp/tkbuild/lib/libtcl9tk9.0.so | grep -Ei 'Xft|fontconfig|not found'
+          echo "--- _tkinter dependencies:"; ldd "$GITHUB_WORKSPACE"/.runtime/python/lib/python3.14/lib-dynload/_tkinter*.so | grep -Ei 'tcl|tk|not found' || true
+          echo "--- _tkinter needed:"; readelf -d "$GITHUB_WORKSPACE"/.runtime/python/lib/python3.14/lib-dynload/_tkinter*.so | grep -i needed || true
           LD_LIBRARY_PATH=/tmp/tkbuild/lib TCL_LIBRARY=/tmp/tkbuild/lib/tcl9.0 TK_LIBRARY=/tmp/tkbuild/lib/tk9.0 xvfb-run -a "$GITHUB_WORKSPACE/$PY" - <<'PY'
           import tkinter as tk
           from tkinter import font as tkfont
           r=tk.Tk(); r.withdraw()
           fam=tkfont.nametofont('TkDefaultFont',root=r).actual('family')
+          print('patchlevel',r.tk.call('info','patchlevel'))
           print('family',repr(fam))
           print('families',sorted(str(x) for x in r.tk.call('font','families'))[:15])
           f=tkfont.Font(root=r,family='DejaVu Sans',size=12,weight='bold')
