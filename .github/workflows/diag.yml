@@ -41,7 +41,7 @@ jobs:
           make install >/tmp/tkinst.log 2>&1 || { echo TKINST_FAILED; tail -40 /tmp/tkinst.log; exit 1; }
           echo "--- tk prefix:"; ls /tmp/tkbuild/lib
           ldd /tmp/tkbuild/lib/libtcl9tk9.0.so | grep -Ei 'Xft|fontconfig|not found'
-          LD_LIBRARY_PATH=/tmp/tkbuild/lib TCL_LIBRARY=/tmp/tkbuild/lib/tcl9.0 TK_LIBRARY=/tmp/tkbuild/lib/tk9.0 xvfb-run -a "$PY" - <<'PY'
+          LD_LIBRARY_PATH=/tmp/tkbuild/lib TCL_LIBRARY=/tmp/tkbuild/lib/tcl9.0 TK_LIBRARY=/tmp/tkbuild/lib/tk9.0 xvfb-run -a "$GITHUB_WORKSPACE/$PY" - <<'PY'
           import tkinter as tk
           from tkinter import font as tkfont
           r=tk.Tk(); r.withdraw()
