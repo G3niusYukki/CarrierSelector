@@ -29,39 +29,38 @@ jobs:
           echo 'd0aed49230bc02a65c1e0229e65f34590a4b037ec40d546f32573b467f7551ea  tcl.tgz' | sha256sum -c -
           echo 'd7a146d2917eb8b5cc95276dbf0e3d03c7464d2b19c1675357857c989301dbb4  tk.tgz' | sha256sum -c -
           tar -xzf tcl.tgz; tar -xzf tk.tgz
-          cd /tmp/tksrc/tcl9.0.4/unix
-          ./configure --prefix=/tmp/tkbuild --enable-shared >/tmp/tclconf.log 2>&1 || { echo TCLCONF_FAILED; tail -40 /tmp/tclconf.log; exit 1; }
-          LD_LIBRARY_PATH=/tmp/tksrc/tcl9.0.4/unix make -j"$(nproc)" >/tmp/tclmake.log 2>&1 || { echo TCLMAKE_FAILED; tail -60 /tmp/tclmake.log; exit 1; }
-          LD_LIBRARY_PATH=/tmp/tksrc/tcl9.0.4/unix make install >/tmp/tclinst.log 2>&1 || { echo TCLINST_FAILED; tail -40 /tmp/tclinst.log; exit 1; }
-          echo "--- tcl prefix:"; ls /tmp/tkbuild/bin /tmp/tkbuild/lib | head -20
-          /tmp/tkbuild/bin/tclsh9.0 <<< 'puts [info patchlevel],[info library]' || { echo INSTALLED_TCLSH_FAILED; ldd /tmp/tkbuild/bin/tclsh9.0; exit 1; }
-          cd /tmp/tksrc/tk9.0.4/unix
-          ./configure --prefix=/tmp/tkbuild --with-tcl=/tmp/tkbuild/lib --enable-shared --enable-xft >/tmp/tkconf.log 2>&1 || { echo TkCONF_FAILED; tail -40 /tmp/tkconf.log; exit 1; }
-          make -j"$(nproc)" >/tmp/tkmake.log 2>&1 || { echo TKMAKE_FAILED; tail -60 /tmp/tkmake.log; exit 1; }
-          make install >/tmp/tkinst.log 2>&1 || { echo TKINST_FAILED; tail -40 /tmp/tkinst.log; exit 1; }
-          echo "--- tk prefix:"; ls /tmp/tkbuild/lib
-          ldd /tmp/tkbuild/lib/libtcl9tk9.0.so | grep -Ei 'Xft|fontconfig|not found'
-          echo "--- own wish fontsystem:"; xvfb-run -a /tmp/tkbuild/bin/wish9.0 <<'WISH' || true
-          puts "fs=[::tk::pkgconfig get fontsystem]"
-          puts "families=[lrange [font families] 0 8]"
-          set f [font create -family "DejaVu Sans" -size 12 -weight bold]
-          puts "actual=[font actual $f]"
-          puts "measure=[font measure $f [string repeat "Очень длинное сообщение о проверке пакета " 30]]"
-          exit
-          WISH
-          echo "--- strings xft:"; strings /tmp/tkbuild/lib/libtcl9tk9.0.so | grep -ci xft || true
-          echo "--- _tkinter dependencies:"; ldd "$GITHUB_WORKSPACE"/.runtime/python/lib/python3.14/lib-dynload/_tkinter*.so | grep -Ei 'tcl|tk|not found' || true
-          echo "--- _tkinter needed:"; readelf -d "$GITHUB_WORKSPACE"/.runtime/python/lib/python3.14/lib-dynload/_tkinter*.so | grep -i needed || true
-          LD_LIBRARY_PATH=/tmp/tkbuild/lib TCL_LIBRARY=/tmp/tkbuild/lib/tcl9.0 TK_LIBRARY=/tmp/tkbuild/lib/tk9.0 xvfb-run -a "$GITHUB_WORKSPACE/$PY" - <<'PY'
+          docker run --rm -v /tmp/tksrc:/src -v /tmp/mlout:/out quay.io/pypa/manylinux2014_x86_64 bash -c '
+            set -euo pipefail
+            yum install -y -q libXft-devel libX11-devel libXext-devel libXrender-devel fontconfig-devel >/dev/null
+            cd /tmp && rm -rf b && mkdir b && cd b
+            tar -xzf /src/tcl.tgz; tar -xzf /src/tk.tgz
+            cd tcl9.0.4/unix
+            ./configure --prefix=/opt/carrierselector/tcltk-9.0.4 --enable-shared --disable-symbols >/tmp/tclconf.log 2>&1
+            LD_LIBRARY_PATH=$PWD make -j"$(nproc)" >/tmp/tclmake.log 2>&1
+            LD_LIBRARY_PATH=$PWD make install DESTDIR=/tmp/stage >/tmp/tclinst.log 2>&1
+            /tmp/stage/opt/carrierselector/tcltk-9.0.4/bin/tclsh9.0 <<< "puts [info patchlevel]"
+            cd /tmp/b/tk9.0.4/unix
+            ./configure --prefix=/opt/carrierselector/tcltk-9.0.4 --with-tcl=/tmp/stage/opt/carrierselector/tcltk-9.0.4/lib --enable-shared --disable-symbols --enable-xft >/tmp/tkconf.log 2>&1
+            make -j"$(nproc)" >/tmp/tkmake.log 2>&1
+            make install DESTDIR=/tmp/stage >/tmp/tkinst.log 2>&1
+            cp -a /tmp/stage/opt/carrierselector/tcltk-9.0.4/. /out/
+            echo CONTAINER_BUILD_OK
+          ' || { echo CONTAINER_FAILED; docker run --rm -v /tmp/tksrc:/src quay.io/pypa/manylinux2014_x86_64 bash -c 'true'; exit 1; }
+          echo "--- out libs:"; ls /tmp/mlout/lib | head
+          echo "--- glibc versions:"; for f in /tmp/mlout/lib/libtcl9.0.so /tmp/mlout/lib/libtcl9tk9.0.so; do echo "$f: $(objdump -T $f | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1)"; done
+          ldd /tmp/mlout/lib/libtcl9tk9.0.so | grep -Ei "Xft|fontconfig|not found"
+          cp /tmp/mlout/lib/libtcl9.0.so /tmp/mlout/lib/libtcl9tk9.0.so .runtime/python/lib/
+          echo "--- runtime tcl dirs:"; ls -d .runtime/python/lib/tcl9.0 .runtime/python/lib/tk9.0
+          TCL_LIBRARY="$PWD/.runtime/python/lib/tcl9.0" TK_LIBRARY="$PWD/.runtime/python/lib/tk9.0" xvfb-run -a "$GITHUB_WORKSPACE/$PY" - <<'PY'
           import tkinter as tk
           from tkinter import font as tkfont
           r=tk.Tk(); r.withdraw()
-          fam=tkfont.nametofont('TkDefaultFont',root=r).actual('family')
           print('patchlevel',r.tk.call('info','patchlevel'))
           print('fontsystem',r.tk.eval('::tk::pkgconfig get fontsystem'))
-          print('maps',[l.strip().split()[-1] for l in open('/proc/self/maps') if 'libtcl' in l])
+          print('maps',sorted({l.strip().split()[-1] for l in open('/proc/self/maps') if 'libtcl' in l}))
+          fam=tkfont.nametofont('TkDefaultFont',root=r).actual('family')
           print('family',repr(fam))
-          print('families',sorted(str(x) for x in r.tk.call('font','families'))[:15])
+          print('families',sorted(str(x) for x in r.tk.call('font','families'))[:10])
           f=tkfont.Font(root=r,family='DejaVu Sans',size=12,weight='bold')
           print('actual',f.actual())
           t='Очень длинное сообщение о проверке пакета '*30
