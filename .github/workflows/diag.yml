@@ -21,7 +21,7 @@ jobs:
           PY: ${{ steps.runtime.outputs.python }}
         run: |
           set -euo pipefail
-          sudo apt-get update && sudo apt-get install -y xvfb
+          sudo apt-get update && sudo apt-get install -y xvfb fonts-dejavu-core
           xvfb-run -a "$PY" - <<'PY'
           import tkinter as tk
           from tkinter import font as tkfont
@@ -29,6 +29,9 @@ jobs:
           print('tk', r.tk.call('info','patchlevel'))
           fam=tkfont.nametofont('TkDefaultFont',root=r).actual('family')
           print('family',repr(fam))
+          print('families',sorted(str(x) for x in r.tk.call('font','families'))[:40])
+          try: print('fontsystem',r.tk.call('tk','pkgconfig','get','fontsystem'))
+          except Exception as e: print('fontsystem err',e)
           f=tkfont.Font(root=r,family=fam,size=12,weight='bold')
           print('auto name',f.name,'configure',r.tk.call('font','configure',f.name),'actual',f.actual())
           r.tk.call('font','create','DiagNamed','-family',fam,'-size',12,'-weight','bold')
