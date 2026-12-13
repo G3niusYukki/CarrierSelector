@@ -92,6 +92,17 @@ jobs:
             bash tools/run_macos_tk905.sh .github/scripts/measure_responsiveness.py \
               --mode ci --out-dir responsiveness 2>&1 | tee responsiveness.log
           echo RESPONSIVENESS_EXIT=$?
+
+      - name: Publish the measurement summary
+        if: always()
+        shell: bash
+        run: |
+          if [ -f responsiveness/responsiveness.md ]; then
+            cat responsiveness/responsiveness.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -f responsiveness.log ]; then
+            tail -n 60 responsiveness.log >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Upload ARM evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -180,6 +191,17 @@ jobs:
             bash tools/run_macos_tk905.sh .github/scripts/measure_responsiveness.py \
               --mode ci --out-dir responsiveness 2>&1 | tee responsiveness.log
           echo RESPONSIVENESS_EXIT=$?
+
+      - name: Publish the measurement summary
+        if: always()
+        shell: bash
+        run: |
+          if [ -f responsiveness/responsiveness.md ]; then
+            cat responsiveness/responsiveness.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -f responsiveness.log ]; then
+            tail -n 60 responsiveness.log >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Upload ARM evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -239,6 +261,17 @@ jobs:
           set +e
           "$PY" .github/scripts/measure_responsiveness.py --mode ci --out-dir responsiveness 2>&1 | tee responsiveness.log
           echo RESPONSIVENESS_EXIT=$?
+
+      - name: Publish the measurement summary
+        if: always()
+        shell: bash
+        run: |
+          if [ -f responsiveness/responsiveness.md ]; then
+            cat responsiveness/responsiveness.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -f responsiveness.log ]; then
+            tail -n 60 responsiveness.log >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Upload the Windows Tcl/Tk 9.0.5 evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

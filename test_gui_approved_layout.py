@@ -24,15 +24,15 @@ class ApprovedLayoutTests(unittest.TestCase):
         self.addCleanup(lambda:self.assertEqual(self.errors,[]))
 
     def settle(self, limit=5.0):
-        # The layout controller applies geometry and a correction on deferred
-        # turns; a plain update() can observe an intermediate scrollregion.
+        # Hidden page shells stay dirty by design; only the active page's
+        # transaction and the shared queues matter here. The wait observes
+        # geometry instead of creating work on every pass.
         deadline=time.monotonic()+limit
-        stable=0
+        last=None; stable=0
         while time.monotonic()<deadline:
             self.root.update()
-            self.app._sync_page_scroll()
-            self.root.update()
             pending=(self.app._layout_apply_pending
+                     or self.app.current_page in self.app._layout_dirty
                      or self.app._page_scroll_job is not None
                      or self.app._page_scroll_correction is not None
                      or self.app._page_scroll_running
@@ -40,16 +40,22 @@ class ApprovedLayoutTests(unittest.TestCase):
                      or bool(self.app._scrollbar_jobs)
                      or bool(self.app._scrollbar_visibility)
                      or self.app._panel_job is not None
-                     or bool(self.app._panel_dirty)
-                     or bool(self.app._layout_dirty))
+                     or bool(self.app._panel_dirty))
+            snapshot=(self.app.host_canvas.winfo_height(),
+                      self.app.page_host.winfo_reqheight(),
+                      self.app.host_canvas.cget('scrollregion'),
+                      self.app.host_canvas.yview())
             if pending:
                 stable=0
-            else:
+            elif snapshot==last:
                 stable+=1
                 if stable>=2:
                     return
+            else:
+                stable=0
+            last=snapshot
             time.sleep(0.005)
-        self.fail('layout did not settle')
+        self.fail(f'layout did not settle: {snapshot}')
 
     def test_persistent_device_and_live_journal_all_eight_pages(self):
         a=self.app

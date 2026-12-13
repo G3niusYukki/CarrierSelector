@@ -2309,12 +2309,18 @@ class Window:
             # oscillate between layouts.
             # Clam adds padding and a minimum width; the margin keeps the
             # two-column choice conservative at any font size.
-            widest=max(font.measure(name) for name,_ in named)+40
+            font_size=int(self.font_size.get())
+            widest_key=(tuple(name for name,_ in named),font_size)
+            widest=wrap_cache.get(widest_key)
+            if widest is None:
+                widest=max(font.measure(name) for name,_ in named)+40
+                wrap_cache[widest_key]=widest
             two_columns=widest*2+16<=width
             # A previous two-column uniform grid would otherwise keep two
             # equal columns wide enough for the old layout and stretch a
             # spanning button past the viewport.
-            if ops_layout['two']!=two_columns:
+            mode_changed=ops_layout['two']!=two_columns
+            if mode_changed:
                 ops_layout['two']=two_columns
                 for column in (0,1):
                     ops.columnconfigure(column,weight=0,uniform='')
@@ -2324,7 +2330,6 @@ class Window:
                 else:
                     ops.columnconfigure(0,weight=1)
             budget=max(60,width-12)
-            font_size=int(self.font_size.get())
             for i,(name,button) in enumerate(named):
                 if two_columns:
                     label=name
@@ -2337,18 +2342,15 @@ class Window:
                         wrap_cache[key]=label
                 if label and str(button.cget('text'))!=label:
                     button.configure(text=label)
-                target=(i//2,i%2,1) if two_columns else (i,0,2)
-                info=button.grid_info()
-                current=(int(info.get('row',0)),int(info.get('column',0)),
-                         int(info.get('columnspan',1)))
-                if current!=target:
+                if mode_changed:
+                    target=(i//2,i%2,1) if two_columns else (i,0,2)
                     button.grid_configure(row=target[0],column=target[1],columnspan=target[2],
                                           padx=2,pady=2)
         def select_country(*_):
             for child in ops.winfo_children():
                 self._forget_focus_gate(child)
                 child.destroy()
-            self.apn_operator_buttons={}
+            self.apn_operator_buttons={};ops_layout['two']=None
             choices=groups[country.get()]
             for i,name in enumerate(choices):
                 button=self.btn(ops,name,lambda n=name:operator.set(n))
