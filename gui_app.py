@@ -1853,7 +1853,10 @@ class Window:
                     card.grid_configure(row=row,column=column,sticky='nsew',padx=2,pady=2)
         counts.bind('<Configure>',fit_counts,add='+');self._on_viewport(fit_counts);fit_counts()
         target=ttk.Label(f,textvariable=self.target_cache_text,wraplength=550);self._adaptive_wrap(target,f,source=self.host_canvas);target.pack(anchor='w',pady=4)
-        footer=self.panel(self.page_footer_frames['Загрузка пакетов'],padding=7);footer.pack(fill='x')
+        # Two 32 px rows plus the approved 2 px gap fit the 90 px budget.
+        footer=RoundedPanel(self.page_footer_frames['Загрузка пакетов'],
+                            self.palette,padding=12)
+        self.rounded_panels.append(footer);footer.pack(fill='x')
         row=ttk.Frame(footer,style='Flat.Panel.TFrame');row.pack(fill='x')
         row.columnconfigure(0,weight=1)
         self.download_button=self.btn(row,'Скачать все пакеты',self.download,primary=True)

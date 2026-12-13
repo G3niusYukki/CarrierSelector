@@ -178,8 +178,9 @@ class AdaptiveLayoutTests(unittest.TestCase):
                                     c.winfo_reqwidth(),c.winfo_width(),
                                     c.grid_info().get('row'),c.grid_info().get('column'),
                                     c.grid_info().get('pady'))
-                                   for c in (frame.winfo_children()[0].winfo_children()
-                                             if frame.winfo_children() else ())]))
+                                   for panel in frame.winfo_children()
+                                   if panel.winfo_class() == 'TFrame'
+                                   for c in panel.winfo_children()]))
             self.assertTrue(inside(self.action_widget(page), self.root), page)
             self.assertGreater(self.app.host_canvas.winfo_height(), 300, page)
 

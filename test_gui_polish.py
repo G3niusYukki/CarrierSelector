@@ -943,6 +943,9 @@ class ScrollRoutingTests(unittest.TestCase):
         self.root.update_idletasks()
         # Long cell text alone does not widen a Treeview column.
         tree.unbind('<Configure>')  # Fix test geometry independently of auto-fit.
+        # Viewport fits may still be queued; keep them from restoring the
+        # columns this test sizes explicitly.
+        self.app.resize_columns = lambda *args, **kwargs: None
         tree.column('identifier',width=tree.winfo_width()+600,stretch=False)
         self.root.update()
         tree.xview_moveto(0)
@@ -967,6 +970,7 @@ class ScrollRoutingTests(unittest.TestCase):
     def test_table_horizontal_precise_magnitude(self):
         tree=self.app.tree
         tree.unbind('<Configure>')  # Fix test geometry independently of auto-fit.
+        self.app.resize_columns = lambda *args, **kwargs: None
         tree.column('identifier',width=tree.winfo_width()+1000,stretch=False)
         self.root.update();tree.xview_moveto(0)
         ctl=self.app.scroll_controllers[tree]
