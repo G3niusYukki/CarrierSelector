@@ -124,6 +124,10 @@ class PackageGeometryTests(unittest.TestCase):
             self.assertEqual(str(a.style.lookup('Catalog.Treeview.Heading','font')),
                              str(a._heading_font_owner.name))
             self.assertEqual(a._heading_font_owner.actual('weight'),'bold')
+            # The active page refreshes its rules on a deferred turn; force
+            # that turn so the mapped state reflects the current theme.
+            a._refresh_heading_rules()
+            self.settle()
             rules=[rule for rule in getattr(a,'_heading_rules',())
                    if getattr(rule,'_cs_tree',None) is a.tree]
             self.assertTrue(rules)
@@ -154,6 +158,7 @@ class PackageGeometryTests(unittest.TestCase):
             # own native heading boundary once rows exist. Hidden shells are
             # unmounted, so activate the cache page before reading its rule.
             a.show_page('Управление кешем')
+            a._refresh_heading_rules()
             self.settle()
             cache_rules=[rule for rule in a._heading_rules
                          if getattr(rule,'_cs_tree',None) is a.cache_tree
