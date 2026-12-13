@@ -15,6 +15,7 @@ permissions:
 
 jobs:
   macos-arm:
+    if: ${{ false }}
     name: Adaptive diagnostics macOS-Apple-Silicon
     runs-on: macos-15
     timeout-minutes: 120
@@ -78,6 +79,7 @@ jobs:
           echo TESTS_EXIT=$?
 
   macos-intel:
+    if: ${{ false }}
     name: Adaptive diagnostics macOS-Intel
     runs-on: macos-15-intel
     timeout-minutes: 120
@@ -139,3 +141,43 @@ jobs:
           CS_PYTHON="$PY" CS_TCLTK_PREFIX="$TCLTK" \
             bash tools/run_macos_tk905.sh -m unittest -v test_gui_adaptive_layout
           echo TESTS_EXIT=$?
+
+  windows-layout:
+    name: Windows runtime layout
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.target_ref || github.ref }}
+      - name: Install the pinned runtime
+        id: runtime
+        uses: ./.github/actions/runtime
+        with:
+          runtime-key: windows-x64
+          build-tcltk: "false"
+      - name: Inspect the runtime and toolchain
+        shell: bash
+        env:
+          PY: ${{ steps.runtime.outputs.python }}
+        run: |
+          set -euo pipefail
+          "$PY" - <<'PY'
+          import os, sys, sysconfig, tkinter
+          root='.runtime/python'
+          print('PYTHON', sys.version)
+          print('PATCHLEVEL', tkinter.Tk().tk.call('info','patchlevel'))
+          for base, dirs, files in os.walk(root):
+              depth=base[len(root):].count(os.sep)
+              if depth>3: dirs[:]=[]; continue
+              for name in sorted(files):
+                  low=name.lower()
+                  if 'tcl' in low or 'tk' in low or name.endswith(('.dll','.pyd','.lib')):
+                      print('FILE', os.path.join(base,name)[len(root)+1:])
+          import _tkinter
+          print('TKINTER', _tkinter.__file__)
+          print('VERSION', sysconfig.get_config_var('version'))
+          PY
+          command -v cl || true
+          command -v nmake || true
+          command -v dumpbin || true
