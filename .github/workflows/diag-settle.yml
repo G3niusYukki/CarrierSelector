@@ -201,6 +201,13 @@ jobs:
           root.destroy()
           assert actual == ('9.0.5', '9.0.5', 'win32'), actual
           PY
+      - name: Install build dependencies
+        shell: bash
+        env:
+          PY: ${{ steps.runtime.outputs.python }}
+        run: |
+          set -euo pipefail
+          "$PY" -m pip install --disable-pip-version-check -r requirements-build.txt
       - name: Run adaptive layout tests on Tcl/Tk 9.0.5
         shell: bash
         env:
