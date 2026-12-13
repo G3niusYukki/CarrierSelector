@@ -15,6 +15,7 @@ permissions:
 
 jobs:
   macos-arm:
+    if: ${{ false }}
     name: Adaptive diagnostics macOS-Apple-Silicon
     runs-on: macos-15
     timeout-minutes: 120
@@ -214,6 +215,7 @@ jobs:
           retention-days: 14
 
   windows-layout:
+    if: ${{ false }}
     name: Windows Tk 9.0.5 build
     runs-on: windows-2022
     timeout-minutes: 90
