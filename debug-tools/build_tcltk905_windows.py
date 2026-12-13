@@ -60,13 +60,18 @@ def vcvars():
 def run_build(call, workdir):
     script = BUILD / 'build-step.bat'
     script.write_text(
-        '@echo off\r\n'
-        f'call "{call}" >nul || exit /b 1\r\n'
-        f'cd /d "{workdir}" || exit /b 1\r\n'
-        f'nmake -f makefile.vc INSTALLDIR="{PREFIX}" TCLDIR="{BUILD / "tcl9.0.5"}" release || exit /b 1\r\n'
-        f'nmake -f makefile.vc INSTALLDIR="{PREFIX}" TCLDIR="{BUILD / "tcl9.0.5"}" install || exit /b 1\r\n',
+        '@echo on\r\n'
+        f'echo VCVARS={call}\r\n'
+        f'call "{call}"\r\n'
+        f'echo VCVARS_EXIT=%errorlevel%\r\n'
+        f'cd /d "{workdir}"\r\n'
+        f'echo CD_EXIT=%errorlevel%\r\n'
+        f'nmake -f makefile.vc INSTALLDIR="{PREFIX}" TCLDIR="{BUILD / "tcl9.0.5"}" release\r\n'
+        f'echo NMAKE_RELEASE_EXIT=%errorlevel%\r\n'
+        f'nmake -f makefile.vc INSTALLDIR="{PREFIX}" TCLDIR="{BUILD / "tcl9.0.5"}" install\r\n'
+        f'echo NMAKE_INSTALL_EXIT=%errorlevel%\r\n',
         encoding='ascii')
-    print('build', workdir, flush=True)
+    print('build', workdir, 'script', script.read_text(encoding='ascii'), flush=True)
     subprocess.run(['cmd', '/c', str(script)], check=True)
 
 
