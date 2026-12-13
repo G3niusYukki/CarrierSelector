@@ -657,11 +657,13 @@ class Window:
         width=self.page_canvases[page].winfo_width()
         return width-pad if width>20 else 0
 
-    def wrapped_label(self,text,max_width,font):
+    def wrapped_label(self,text,max_width,font,*,inset=None):
         # ttk buttons cannot wrap text; fold long labels at spaces (and inside
         # a single word when it alone exceeds the budget) so one button never
-        # forces the page wider than its viewport.
-        max_width=int(max_width*0.9)
+        # forces the page wider than its viewport.  A caller that already
+        # measured the button insets passes them instead of the 10% margin.
+        max_width=(max(1,int(max_width)-int(inset)) if inset is not None
+                   else int(max_width*0.9))
         words=[]
         for word in str(text).split():
             while word and font.measure(word)>max_width:
@@ -1875,9 +1877,23 @@ class Window:
                 width=(self.page_canvases['Загрузка пакетов'].winfo_width()
                        -2*footer._padding)
                 if width<50:return
+                font=nametofont('TkDefaultFont',root=self.root)
+                def inset_req(button,text):
+                    current=str(button.cget('text'))
+                    current_width=max((font.measure(line)
+                                       for line in current.splitlines()),default=0)
+                    insets=max(0,button.winfo_reqwidth()-current_width)
+                    if insets+font.measure(text)>width:
+                        label=self.wrapped_label(text,width,font,inset=insets)
+                        if str(button.cget('text'))!=label:
+                            button.configure(text=label)
+                        current_width=max((font.measure(line)
+                                           for line in label.splitlines()),default=0)
+                        return insets+current_width
+                    return insets+font.measure(text)
                 slot=int(self.progress_slot.cget('width'))
-                cancel=self.cancel_button.winfo_reqwidth()
-                start=self.download_button.winfo_reqwidth()
+                cancel=inset_req(self.cancel_button,'Отменить после текущего пакета')
+                start=inset_req(self.download_button,'Скачать все пакеты')
                 # slot padx 8 plus cancel padx 6 are the only gaps.
                 controls=slot+cancel+start+14
                 text=self._measure_text(str(self.progress_text.get()),width)
@@ -1892,14 +1908,17 @@ class Window:
                     if int(float(progress_label.cget('wraplength') or 0))!=value:
                         progress_label.configure(wraplength=value)
                 if controls>width:
-                    # Even without the status text the controls do not fit:
-                    # give each row its own line instead of spilling over the
-                    # window edge.
-                    place(self.download_button,row=0,column=0,columnspan=4,sticky='e',padx=0,pady=0)
+                    # Cancel starts the second row; the status moves beside
+                    # Download when it fits there, otherwise to its own row.
+                    place(self.download_button,row=0,column=3,columnspan=1,sticky='e',padx=0,pady=0)
                     place(self.progress_slot,row=1,column=0,columnspan=1,sticky='w',padx=0,pady=(6,0))
                     place(self.cancel_button,row=1,column=1,columnspan=3,sticky='e',padx=(8,0),pady=(6,0))
-                    place(self.progress_holder,row=2,column=0,columnspan=4,sticky='ew',padx=0,pady=(4,0))
-                    set_wrap(max(120,width-8))
+                    if text+8+start<=width:
+                        place(self.progress_holder,row=0,column=0,columnspan=3,sticky='w',padx=(0,8),pady=0)
+                        set_wrap(max(120,width-8))
+                    else:
+                        place(self.progress_holder,row=2,column=0,columnspan=4,sticky='ew',padx=0,pady=(4,0))
+                        set_wrap(max(120,width-8))
                 else:
                     place(self.download_button,row=0,column=3,columnspan=1,sticky='e',padx=0,pady=0)
                     place(self.cancel_button,row=0,column=2,columnspan=1,sticky='e',padx=(6,0),pady=0)
@@ -2264,11 +2283,13 @@ class Window:
             if width<=20:return
             def measured(button,text):
                 current=str(button.cget('text'))
-                insets=button.winfo_reqwidth()-font.measure(current)
-                return insets+max(font.measure(line) for line in text.splitlines())
-            saved_raw=measured(saved_button,labels[saved_button])
-            copy_raw=measured(copy_button,labels[copy_button])
-            folder_raw=measured(folder_button,labels[folder_button])
+                current_width=max((font.measure(line)
+                                   for line in current.splitlines()),default=0)
+                insets=max(0,button.winfo_reqwidth()-current_width)
+                return insets+font.measure(text),insets
+            saved_raw,saved_inset=measured(saved_button,labels[saved_button])
+            copy_raw,copy_inset=measured(copy_button,labels[copy_button])
+            folder_raw,folder_inset=measured(folder_button,labels[folder_button])
             if width>=saved_raw+copy_raw+folder_raw+12:
                 targets=[(0,0,1),(0,1,1),(0,2,1)]
                 budgets=(width,width,width)
@@ -2278,11 +2299,13 @@ class Window:
             else:
                 targets=[(0,0,1),(1,0,1),(2,0,1)]
                 budgets=(width,width,width)
-            for button,(budget,text) in zip(
+            for button,(budget,text,inset) in zip(
                     (saved_button,copy_button,folder_button),
-                    zip(budgets,(labels[saved_button],labels[copy_button],
-                                 labels[folder_button]))):
-                label=self.wrapped_label(text,budget,font)
+                    zip(budgets,
+                        (labels[saved_button],labels[copy_button],
+                         labels[folder_button]),
+                        (saved_inset,copy_inset,folder_inset))):
+                label=self.wrapped_label(text,budget,font,inset=inset)
                 if str(button.cget('text'))!=label:
                     button.configure(text=label)
             for button,(row,column,columnspan) in zip(
@@ -2306,10 +2329,12 @@ class Window:
         self.page_title(f,'Настройки оформления').pack(anchor='w')
         self.theme_labels={'system':'Системная','dark':'Тёмная','light':'Светлая'}
         self.theme_choice=tk.StringVar(master=self.root,value=self.theme_labels[self.theme_mode])
-        ttk.Label(f,text='Тема').pack(anchor='w',pady=(15,4))
+        self.theme_caption=ttk.Label(f,text='Тема');self.theme_caption.pack(anchor='w',pady=(15,4))
         theme_row=ttk.Frame(f,style='Flat.Panel.TFrame');theme_row.pack(fill='x')
+        row_caption=ttk.Label(theme_row,text='Тема');row_caption.grid_remove()
         self.theme_buttons=self.choice_buttons(theme_row,self.theme_choice,tuple((self.theme_labels[k],self.theme_labels[k]) for k in ('system','light','dark')))
         theme_list=list(self.theme_buttons.values())
+        system,light,dark=theme_list
         for button in theme_list:button.pack_forget()
         for i,button in enumerate(theme_list):
             button.grid(row=0,column=i,sticky='ew',padx=(0 if i==0 else 4,0))
@@ -2317,10 +2342,28 @@ class Window:
         def fit_theme(event=None):
             width=self.fit_width(event,theme_row,'Настройки',26)
             if width<=20:return
-            # uniform columns make every cell as wide as the widest button
-            # plus its left inset; a plain sum understates the request.
+            # One uniform row needs three equal cells; when even the
+            # two-column caption row is too wide, keep the single column.
             need=3*max(button.winfo_reqwidth()+(0 if index==0 else 4)
                        for index,button in enumerate(theme_list))
+            compact=(max(row_caption.winfo_reqwidth(),light.winfo_reqwidth())+4
+                     +max(system.winfo_reqwidth(),dark.winfo_reqwidth())<=width)
+            if compact:
+                self.theme_caption.pack_forget()
+                for column in range(3):theme_row.columnconfigure(column,weight=0,uniform='')
+                theme_row.columnconfigure(0,weight=1,uniform='theme-compact')
+                theme_row.columnconfigure(1,weight=1,uniform='theme-compact')
+                row_caption.grid(row=0,column=0,sticky='w',padx=0,pady=(15,0))
+                system.grid_configure(row=0,column=1,columnspan=1,sticky='ew',
+                                      padx=(4,0),pady=(15,0))
+                light.grid_configure(row=1,column=0,columnspan=1,sticky='ew',
+                                     padx=0,pady=(4,0))
+                dark.grid_configure(row=1,column=1,columnspan=1,sticky='ew',
+                                    padx=(4,0),pady=(4,0))
+                return
+            row_caption.grid_remove()
+            if not self.theme_caption.winfo_manager():
+                self.theme_caption.pack(anchor='w',pady=(15,4))
             stacked=width<need
             for i,button in enumerate(theme_list):
                 if stacked:
