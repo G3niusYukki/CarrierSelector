@@ -2293,6 +2293,7 @@ class Window:
         def show(*_):
             value=groups[country.get()].get(operator.get())
             self.set_text(self.apn_text,'\n\n'.join(prefix+[value]+suffix) if value else raw)
+        ops_layout={'two':None};wrap_cache={}
         def fit_ops(event=None):
             buttons=list(getattr(self,'apn_operator_buttons',{}).values())
             if not buttons:return
@@ -2313,16 +2314,27 @@ class Window:
             # A previous two-column uniform grid would otherwise keep two
             # equal columns wide enough for the old layout and stretch a
             # spanning button past the viewport.
-            for column in (0,1):
-                ops.columnconfigure(column,weight=0,uniform='')
-            if two_columns:
-                ops.columnconfigure(0,weight=1,uniform='apn')
-                ops.columnconfigure(1,weight=1,uniform='apn')
-            else:
-                ops.columnconfigure(0,weight=1)
+            if ops_layout['two']!=two_columns:
+                ops_layout['two']=two_columns
+                for column in (0,1):
+                    ops.columnconfigure(column,weight=0,uniform='')
+                if two_columns:
+                    ops.columnconfigure(0,weight=1,uniform='apn')
+                    ops.columnconfigure(1,weight=1,uniform='apn')
+                else:
+                    ops.columnconfigure(0,weight=1)
             budget=max(60,width-12)
+            font_size=int(self.font_size.get())
             for i,(name,button) in enumerate(named):
-                label=name if two_columns else self.wrapped_label(name,budget,font)
+                if two_columns:
+                    label=name
+                else:
+                    key=(name,font_size,budget)
+                    label=wrap_cache.get(key)
+                    if label is None:
+                        label=self.wrapped_label(name,budget,font)
+                        if len(wrap_cache)>200:wrap_cache.clear()
+                        wrap_cache[key]=label
                 if label and str(button.cget('text'))!=label:
                     button.configure(text=label)
                 target=(i//2,i%2,1) if two_columns else (i,0,2)

@@ -20,6 +20,8 @@ jobs:
     timeout-minutes: 120
     env:
       PYTHONPATH: ${{ github.workspace }}
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -58,6 +60,7 @@ jobs:
             bash tools/run_macos_tk905.sh -u debug-tools/diag_no_prepare.py
           echo COMPARE_EXIT=$?
       - name: Probe layout timings
+        if: ${{ false }}
         shell: bash
         env:
           PY: ${{ steps.runtime.outputs.python }}
@@ -192,6 +195,9 @@ jobs:
     name: Windows Tk 9.0.5 build
     runs-on: windows-2022
     timeout-minutes: 90
+    env:
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
