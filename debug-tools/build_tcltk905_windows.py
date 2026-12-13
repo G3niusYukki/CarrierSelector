@@ -57,7 +57,7 @@ def vcvars():
     return bat
 
 
-def run_build(call, workdir):
+def run_build(call, workdir, tcl_dir):
     script = BUILD / 'build-step.bat'
     script.write_text(
         '@echo on\r\n'
@@ -66,9 +66,9 @@ def run_build(call, workdir):
         f'echo VCVARS_EXIT=%errorlevel%\r\n'
         f'cd /d "{workdir}"\r\n'
         f'echo CD_EXIT=%errorlevel%\r\n'
-        f'nmake -f makefile.vc INSTALLDIR="{PREFIX}" TCLDIR="{BUILD / "tcl9.0.5"}" release\r\n'
+        f'nmake -f makefile.vc INSTALLDIR="{PREFIX}" TCLDIR="{tcl_dir}" release\r\n'
         f'echo NMAKE_RELEASE_EXIT=%errorlevel%\r\n'
-        f'nmake -f makefile.vc INSTALLDIR="{PREFIX}" TCLDIR="{BUILD / "tcl9.0.5"}" install\r\n'
+        f'nmake -f makefile.vc INSTALLDIR="{PREFIX}" TCLDIR="{tcl_dir}" install\r\n'
         f'echo NMAKE_INSTALL_EXIT=%errorlevel%\r\n',
         encoding='ascii')
     print('build', workdir, 'script', script.read_text(encoding='ascii'), flush=True)
@@ -91,14 +91,16 @@ def main():
     data = json.loads(RUNTIME.read_text(encoding='utf-8'))['tcltk']['macos']
     tcl_archive = fetch(data['tcl'])
     tk_archive = fetch(data['tk'])
-    extract(tcl_archive, BUILD)
-    extract(tk_archive, BUILD)
+    extract(tcl_archive, BUILD / 'tcl-src')
+    extract(tk_archive, BUILD / 'tk-src')
+    tcl_src=BUILD / 'tcl-src' / 'tcl9.0.5'
+    tk_src=BUILD / 'tk-src' / 'tk9.0.5'
     call = vcvars()
     if PREFIX.exists():
         shutil.rmtree(PREFIX)
     PREFIX.mkdir(parents=True)
-    run_build(call, BUILD / 'tcl9.0.5' / 'win')
-    run_build(call, BUILD / 'tk9.0.5' / 'win')
+    run_build(call, tcl_src / 'win', tcl_src)
+    run_build(call, tk_src / 'win', tcl_src)
     report = {'prefix': str(PREFIX), 'files': inventory()}
     print('BUILD_REPORT ' + json.dumps(report, ensure_ascii=False), flush=True)
     expected = {'tcl90.dll', 'tcl9tk90.dll'}
