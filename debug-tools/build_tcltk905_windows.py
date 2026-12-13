@@ -59,20 +59,27 @@ def vcvars():
 
 def run_build(call, workdir, tcl_dir):
     script = BUILD / 'build-step.bat'
-    script.write_text(
-        '@echo on\r\n'
-        f'echo VCVARS={call}\r\n'
-        f'call "{call}"\r\n'
-        f'echo VCVARS_EXIT=%errorlevel%\r\n'
-        f'cd /d "{workdir}"\r\n'
-        f'echo CD_EXIT=%errorlevel%\r\n'
-        f'nmake -f makefile.vc INSTALLDIR="{PREFIX}" TCLDIR="{tcl_dir}" release\r\n'
-        f'echo NMAKE_RELEASE_EXIT=%errorlevel%\r\n'
-        f'nmake -f makefile.vc INSTALLDIR="{PREFIX}" TCLDIR="{tcl_dir}" install\r\n'
-        f'echo NMAKE_INSTALL_EXIT=%errorlevel%\r\n',
-        encoding='ascii')
-    print('build', workdir, 'script', script.read_text(encoding='ascii'), flush=True)
-    subprocess.run(['cmd', '/c', str(script)], check=True)
+    text = '\n'.join([
+        '@echo on',
+        f'call "{call}"',
+        'if errorlevel 1 goto fail',
+        'echo VCVARS_EXIT=0',
+        f'cd /d "{workdir}"',
+        'if errorlevel 1 goto fail',
+        f'nmake /nologo /f makefile.vc MACHINE=AMD64 OPTS=noembed '
+        f'"INSTALLDIR={PREFIX}" "TCLDIR={tcl_dir}" release install',
+        'if errorlevel 1 goto fail',
+        'exit /b 0',
+        ':fail',
+        'set "rc=%errorlevel%"',
+        'echo FAILED rc=%rc% 1>&2',
+        'exit /b %rc%',
+        '',
+    ])
+    script.write_bytes(text.replace('\n', '\r\n').encode('ascii'))
+    print('build', workdir, 'script', text, flush=True)
+    subprocess.run([os.environ.get('COMSPEC', 'cmd.exe'), '/d', '/c',
+                    'call', str(script)], check=True)
 
 
 def inventory():
@@ -101,11 +108,21 @@ def main():
     PREFIX.mkdir(parents=True)
     run_build(call, tcl_src / 'win', tcl_src)
     run_build(call, tk_src / 'win', tcl_src)
-    report = {'prefix': str(PREFIX), 'files': inventory()}
+    lib_count = sum(len(names) for base, dirs, names in os.walk(PREFIX / 'lib'))
+    report = {'prefix': str(PREFIX), 'lib_files': lib_count,
+              'files': inventory(),
+              'sha256': {name: digest(PREFIX / name) for name in [
+                  'bin/tcl90.dll', 'bin/tcl9tk90.dll', 'bin/zlib1.dll',
+                  'bin/libtommath.dll', 'lib/tcl9.0/init.tcl',
+                  'lib/tk9.0/tk.tcl'] if (PREFIX / name).is_file()}}
     print('BUILD_REPORT ' + json.dumps(report, ensure_ascii=False), flush=True)
-    expected = {'tcl90.dll', 'tcl9tk90.dll'}
-    names = {pathlib.PureWindowsPath(name).name.lower() for name in report['files']}
-    print('EXPECTED_PRESENT', sorted(expected & names), flush=True)
+    expected = ['bin/tcl90.dll', 'bin/tcl9tk90.dll', 'bin/zlib1.dll',
+                'bin/libtommath.dll', 'lib/tcl9.0/init.tcl',
+                'lib/tk9.0/tk.tcl', 'lib/dde1.4', 'lib/registry1.3']
+    missing = [item for item in expected if not (PREFIX / item).exists()]
+    print('EXPECTED_MISSING', missing, flush=True)
+    if missing:
+        raise SystemExit(f'missing runtime artifacts: {missing}')
 
 
 main()
