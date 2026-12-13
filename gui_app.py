@@ -68,6 +68,13 @@ class RoundedPanel(tk.Frame):
     def _schedule_draw(self, _event=None):
         if self._draw_pending or not self.winfo_exists():
             return
+        owner=getattr(self.winfo_toplevel(),'_cs_panel_owner',None)
+        if owner is not None:
+            # Draw after the layout transaction has quiesced: transient
+            # geometry would otherwise rasterise every panel several times.
+            self._draw_pending=True
+            owner._request_panel(self)
+            return
         self._draw_pending=True
         try:
             self._draw_after=self.after_idle(self._flush_draw)
@@ -113,7 +120,10 @@ class RoundedPanel(tk.Frame):
             while len(self._bg_cache)>2:
                 self._bg_cache.pop(next(iter(self._bg_cache)))
         return cached
-    def _draw(self, _event=None):
+    def _draw(self, _event=None, settled=False):
+        if not settled and getattr(self.winfo_toplevel(),'_cs_panel_owner',None) is not None:
+            self._schedule_draw()
+            return
         try:
             width=max(1,self.winfo_width()); height=max(1,self.winfo_height())
             if self.canvas.winfo_width()!=width or self.canvas.winfo_height()!=height:
@@ -179,6 +189,8 @@ class Window:
         self._all_pages_job=None; self._all_pages_correction=None
         self._height_jobs={}; self._height_retries={}; self._layout_epoch={}
         self._scrollbar_visibility={}; self._scrollbar_jobs={}
+        self._panel_dirty=set(); self._panel_job=None
+        self.root._cs_panel_owner=self
         self._page_scroll_running=False
         self._layout_applied={}; self._layout_dirty=set()
         self._ui_traces=[]; self._viewport_fits=[]; self._fit_signature={}; self._blocked_states=None; self.confirm_requires_device=True; self.device_photo_cache={}
@@ -1635,6 +1647,46 @@ class Window:
             self._scrollbar_jobs[widget]=self.root.after(
                 0,lambda w=widget:self._flush_scrollbar(w))
         except tk.TclError:pass
+
+    def _request_panel(self,panel):
+        if getattr(self,'_closing',False) or getattr(self,'_destroyed',False):
+            return
+        self._panel_dirty.add(panel)
+        self._arm_panels()
+
+    def _arm_panels(self):
+        if self._panel_job is None:
+            try:self._panel_job=self.root.after_idle(self._panel_idle)
+            except tk.TclError:pass
+
+    def _panel_idle(self):
+        # One idle-to-timer barrier lets the whole layout transaction finish
+        # before any panel is rasterised at its final size.
+        self._panel_job=self.root.after(0,self._flush_panels)
+
+    def _flush_panels(self):
+        self._panel_job=None
+        if getattr(self,'_closing',False) or getattr(self,'_destroyed',False):
+            self._panel_dirty.clear()
+            return
+        busy=(getattr(self,'_building',False) or self._page_scroll_running
+              or any(getattr(self,name,None) is not None for name in (
+                  '_page_scroll_job','_page_scroll_correction',
+                  '_all_pages_job','_all_pages_correction'))
+              or self._height_jobs or self._scrollbar_jobs
+              or self._scrollbar_visibility)
+        if busy:
+            self._arm_panels()
+            return
+        panels=tuple(self._panel_dirty)
+        self._panel_dirty.clear()
+        for panel in panels:
+            panel._draw_pending=False
+            try:
+                if panel.winfo_exists():
+                    panel._draw(settled=True)
+            except tk.TclError:
+                pass
 
     def _flush_scrollbar(self,widget):
         self._scrollbar_jobs.pop(widget,None)
@@ -3552,6 +3604,17 @@ class Window:
             try:self.root.after_cancel(job)
             except tk.TclError:pass
         self._scrollbar_jobs.clear();self._scrollbar_visibility.clear()
+        job=getattr(self,'_panel_job',None)
+        if job is not None:
+            try:self.root.after_cancel(job)
+            except tk.TclError:pass
+            self._panel_job=None
+        self._panel_dirty.clear()
+        try:
+            if getattr(self.root,'_cs_panel_owner',None) is self:
+                del self.root._cs_panel_owner
+        except (AttributeError,tk.TclError):
+            pass
         if getattr(self,'_status_trace',None) is not None:
             self.status.trace_remove('write',self._status_trace);self._status_trace=None
         for var,token in self._ui_traces:

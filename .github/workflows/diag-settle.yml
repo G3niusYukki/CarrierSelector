@@ -44,6 +44,10 @@ jobs:
           set +e
           CS_PYTHON="$PY" CS_TCLTK_PREFIX="$TCLTK" \
             bash tools/run_macos_tk905.sh -u diag_probe.py
+            echo PROBE_EXIT=$?
+            set +e
+            bash tools/run_macos_tk905.sh -m unittest -v test_gui_adaptive_layout
+            echo TESTS_EXIT=$?
           echo TESTS_EXIT=$?
 
   macos-intel:
@@ -76,6 +80,10 @@ jobs:
           set +e
           CS_PYTHON="$PY" CS_TCLTK_PREFIX="$TCLTK" \
             bash tools/run_macos_tk905.sh -u diag_probe.py
+            echo PROBE_EXIT=$?
+            set +e
+            bash tools/run_macos_tk905.sh -m unittest -v test_gui_adaptive_layout
+            echo TESTS_EXIT=$?
           echo TESTS_EXIT=$?
 
   windows:
@@ -109,4 +117,8 @@ jobs:
         run: |
           set +e
           "$PY" -u diag_probe.py
+          echo PROBE_EXIT=$?
+          set +e
+          "$PY" -m unittest -v test_gui_adaptive_layout
+          echo TESTS_EXIT=$?
           echo TESTS_EXIT=$?

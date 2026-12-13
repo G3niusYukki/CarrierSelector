@@ -158,7 +158,9 @@ def measure(samples: int) -> dict:
                        or app._page_scroll_running
                        or bool(app._height_jobs)
                        or bool(app._scrollbar_jobs)
-                       or bool(app._scrollbar_visibility))
+                       or bool(app._scrollbar_visibility)
+                       or app._panel_job is not None
+                       or bool(app._panel_dirty))
             if pending:
                 raise RuntimeError("page preparation is still pending before measurement")
             # configure_style prepares all eight shells with this layout.
@@ -175,7 +177,9 @@ def measure(samples: int) -> dict:
             if (app._all_pages_job is not None
                     or app._page_scroll_job is not None
                     or app._page_scroll_correction is not None
-                    or bool(app._height_jobs)):
+                    or bool(app._height_jobs)
+                    or app._panel_job is not None
+                    or bool(app._panel_dirty)):
                 raise RuntimeError(f"{name}: timed activation scheduled page preparation")
             post_invalidation[name] = time.perf_counter() - started
             last_font[name] = layout_font

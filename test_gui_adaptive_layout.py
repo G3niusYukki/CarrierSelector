@@ -88,7 +88,9 @@ class AdaptiveLayoutTests(unittest.TestCase):
                    and not self.app._page_scroll_running
                    and not self.app._height_jobs
                    and not self.app._scrollbar_jobs
-                   and not self.app._scrollbar_visibility)
+                   and not self.app._scrollbar_visibility
+                   and self.app._panel_job is None
+                   and not self.app._panel_dirty)
             history.append((quiet,signature))
             del history[:-6]
             stable=stable+1 if quiet and signature==last else 0
@@ -107,6 +109,8 @@ class AdaptiveLayoutTests(unittest.TestCase):
                  f'height_retries={len(app._height_retries)} '
                  f'scrollbar_jobs={len(app._scrollbar_jobs)} '
                  f'scrollbar_visibility={len(app._scrollbar_visibility)} '
+                 f'panel_job={app._panel_job} '
+                 f'panel_dirty={len(app._panel_dirty)} '
                  f'dirty={sorted(app._layout_dirty)} '
                  f'epoch={app._layout_epoch.get(page)} '
                  f'applied={app._layout_applied.get(page)} '
