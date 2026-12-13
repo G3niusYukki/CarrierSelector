@@ -827,7 +827,10 @@ class Window:
         def fit(_event=None):
             try:
                 width=source.winfo_width()
-                if width>1:label.configure(wraplength=max(200,width-pad))
+                if width>1:
+                    value=max(200,width-pad)
+                    if int(float(label.cget('wraplength') or 0))!=value:
+                        label.configure(wraplength=value)
             except tk.TclError:pass
         source.bind('<Configure>',fit,add='+')
         self._on_viewport(fit)
@@ -1541,18 +1544,28 @@ class Window:
         search_entry=ttk.Entry(filters,textvariable=self.query,width=12)
         search_clear=self.btn(filters,'Очистить',lambda:self.query.set(''))
         filters.columnconfigure(1,weight=1)
+        search_layout={'mode':None}
         def fit_search(event=None):
             width=self.fit_width(event,filters,'Пакеты',32)
             need=(search_label.winfo_reqwidth()+search_entry.winfo_reqwidth()
                   +search_clear.winfo_reqwidth()+20)
             if width<need:
-                search_label.grid(row=0,column=0,sticky='w',pady=(0,4))
                 if search_entry.winfo_reqwidth()+search_clear.winfo_reqwidth()+12>width:
-                    search_entry.grid(row=1,column=0,columnspan=2,sticky='ew',padx=0)
-                    search_clear.grid(row=2,column=0,columnspan=2,sticky='w',pady=(3,0))
+                    mode='stack3'
                 else:
-                    search_entry.grid(row=1,column=0,columnspan=1,sticky='ew',padx=(0,6))
-                    search_clear.grid(row=1,column=1,sticky='e',pady=0)
+                    mode='stack2'
+            else:
+                mode='row'
+            if search_layout['mode']==mode:return
+            search_layout['mode']=mode
+            if mode=='stack3':
+                search_label.grid(row=0,column=0,sticky='w',pady=(0,4))
+                search_entry.grid(row=1,column=0,columnspan=2,sticky='ew',padx=0)
+                search_clear.grid(row=2,column=0,columnspan=2,sticky='w',pady=(3,0))
+            elif mode=='stack2':
+                search_label.grid(row=0,column=0,sticky='w',pady=(0,4))
+                search_entry.grid(row=1,column=0,columnspan=1,sticky='ew',padx=(0,6))
+                search_clear.grid(row=1,column=1,sticky='e',pady=0)
             else:
                 search_label.grid(row=0,column=0,sticky='w',padx=(0,8))
                 search_entry.grid(row=0,column=1,sticky='ew',padx=(0,5))
@@ -1813,12 +1826,15 @@ class Window:
                 self.firmware_combo=field
             field.grid(row=i,column=1,sticky='ew',padx=4,pady=5)
             pairs.append((tag,field))
+        fields_layout={'stacked':None}
         def fit_fields(event=None):
             # A long caption plus a 20-character field cannot share one row on
             # a narrow page; stack the field under its caption instead of
             # forcing the whole page into horizontal scrolling.
             width=self.page_canvases['Загрузка пакетов'].winfo_width()-32
             stacked=any(tag.winfo_reqwidth()+field.winfo_reqwidth()+16>width for tag,field in pairs)
+            if fields_layout['stacked']==stacked:return
+            fields_layout['stacked']=stacked
             for i,(tag,field) in enumerate(pairs):
                 if stacked:
                     tag.grid_configure(row=2*i,column=0,columnspan=2,sticky='w',padx=4,pady=(5,0))
@@ -1854,6 +1870,7 @@ class Window:
             ttk.Label(card,textvariable=value,style='Reset.TLabel',font='TkHeadingFont').pack(anchor='center')
             ttk.Label(card,text=label,style='Reset.TLabel',wraplength=150,justify='center').pack(anchor='center')
         self.count_cards=count_cards
+        counts_layout={'columns':None}
         def fit_counts(event=None):
             # Equal grid cells include each card's 4 px horizontal padding;
             # the outer page panel consumes its real padding on both sides.
@@ -1861,12 +1878,13 @@ class Window:
                       -2*f._padding)
             cell=max(card.winfo_reqwidth()+4 for card in count_cards)
             columns=next((n for n in (4,2,1) if n*cell<=width),1)
+            if counts_layout['columns']==columns:return
+            counts_layout['columns']=columns
             for column in range(4):counts.columnconfigure(column,weight=0,uniform='')
             for column in range(columns):counts.columnconfigure(column,weight=1,uniform='counts')
             for index,card in enumerate(count_cards):
                 row,column=divmod(index,columns)
-                if (int(card.grid_info().get('row',0)),int(card.grid_info().get('column',0)))!=(row,column):
-                    card.grid_configure(row=row,column=column,sticky='nsew',padx=2,pady=2)
+                card.grid_configure(row=row,column=column,sticky='nsew',padx=2,pady=2)
         counts.bind('<Configure>',fit_counts,add='+');self._on_viewport(fit_counts);fit_counts()
         target=ttk.Label(f,textvariable=self.target_cache_text,wraplength=550);self._adaptive_wrap(target,f,source=self.host_canvas);target.pack(anchor='w',pady=4)
         # Two 32 px rows plus the approved 2 px gap fit the 90 px budget.

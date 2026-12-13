@@ -15,7 +15,6 @@ permissions:
 
 jobs:
   macos-arm:
-    if: ${{ false }}
     name: Adaptive diagnostics macOS-Apple-Silicon
     runs-on: macos-15
     timeout-minutes: 120
@@ -48,6 +47,7 @@ jobs:
           CS_PYTHON="$PY" CS_TCLTK_PREFIX="$TCLTK" \
             bash tools/run_macos_tk905.sh -u debug-tools/diag_env.py
       - name: Compare preparation on and off
+        if: ${{ false }}
         shell: bash
         env:
           PY: ${{ steps.runtime.outputs.python }}
@@ -75,8 +75,30 @@ jobs:
         run: |
           set +e
           CS_PYTHON="$PY" CS_TCLTK_PREFIX="$TCLTK" \
-            bash tools/run_macos_tk905.sh -m unittest -v test_gui_adaptive_layout
+            bash tools/run_macos_tk905.sh -m unittest -v test_gui_adaptive_layout test_gui_approved_layout
           echo TESTS_EXIT=$?
+      - name: Measure responsiveness (diagnostic)
+        if: always()
+        shell: bash
+        env:
+          PY: ${{ steps.runtime.outputs.python }}
+          TCLTK: ${{ steps.runtime.outputs['tcltk-prefix'] }}
+        run: |
+          set +e
+          CS_PYTHON="$PY" CS_TCLTK_PREFIX="$TCLTK" \
+            bash tools/run_macos_tk905.sh .github/scripts/measure_responsiveness.py \
+              --mode ci --out-dir responsiveness 2>&1 | tee responsiveness.log
+          echo RESPONSIVENESS_EXIT=$?
+      - name: Upload ARM evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: arm-final-evidence
+          path: |
+            responsiveness.log
+            responsiveness/
+          if-no-files-found: warn
+          retention-days: 14
 
   macos-intel:
     if: ${{ false }}
@@ -112,6 +134,7 @@ jobs:
           CS_PYTHON="$PY" CS_TCLTK_PREFIX="$TCLTK" \
             bash tools/run_macos_tk905.sh -u debug-tools/diag_env.py
       - name: Compare preparation on and off
+        if: ${{ false }}
         shell: bash
         env:
           PY: ${{ steps.runtime.outputs.python }}
@@ -140,8 +163,30 @@ jobs:
         run: |
           set +e
           CS_PYTHON="$PY" CS_TCLTK_PREFIX="$TCLTK" \
-            bash tools/run_macos_tk905.sh -m unittest -v test_gui_adaptive_layout
+            bash tools/run_macos_tk905.sh -m unittest -v test_gui_adaptive_layout test_gui_approved_layout
           echo TESTS_EXIT=$?
+      - name: Measure responsiveness (diagnostic)
+        if: always()
+        shell: bash
+        env:
+          PY: ${{ steps.runtime.outputs.python }}
+          TCLTK: ${{ steps.runtime.outputs['tcltk-prefix'] }}
+        run: |
+          set +e
+          CS_PYTHON="$PY" CS_TCLTK_PREFIX="$TCLTK" \
+            bash tools/run_macos_tk905.sh .github/scripts/measure_responsiveness.py \
+              --mode ci --out-dir responsiveness 2>&1 | tee responsiveness.log
+          echo RESPONSIVENESS_EXIT=$?
+      - name: Upload ARM evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: arm-final-evidence
+          path: |
+            responsiveness.log
+            responsiveness/
+          if-no-files-found: warn
+          retention-days: 14
 
   windows-layout:
     name: Windows Tk 9.0.5 build
@@ -178,7 +223,16 @@ jobs:
           PY: ${{ steps.runtime.outputs.python }}
         run: |
           set -euo pipefail
-          "$PY" -m unittest -v test_rc4_geometry test_gui_polish 2>&1 | tee geometry.log
+          "$PY" -m unittest -v test_rc4_geometry test_gui_polish test_gui_approved_layout 2>&1 | tee geometry.log
+      - name: Measure responsiveness (diagnostic)
+        if: always()
+        shell: bash
+        env:
+          PY: ${{ steps.runtime.outputs.python }}
+        run: |
+          set +e
+          "$PY" .github/scripts/measure_responsiveness.py --mode ci --out-dir responsiveness 2>&1 | tee responsiveness.log
+          echo RESPONSIVENESS_EXIT=$?
       - name: Upload the Windows Tcl/Tk 9.0.5 evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -187,5 +241,7 @@ jobs:
           path: |
             adaptive.log
             geometry.log
+            responsiveness.log
+            responsiveness/
           if-no-files-found: warn
           retention-days: 14
