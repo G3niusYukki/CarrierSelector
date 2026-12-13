@@ -58,11 +58,16 @@ def vcvars():
 
 
 def run_build(call, workdir):
-    command = f'call "{call}" >nul && cd /d "{workdir}" && nmake -f makefile.vc ' + \
-              f'INSTALLDIR="{PREFIX}" TCLDIR="{BUILD / "tcl9.0.5"}" release && ' + \
-              f'nmake -f makefile.vc INSTALLDIR="{PREFIX}" TCLDIR="{BUILD / "tcl9.0.5"}" install'
+    script = BUILD / 'build-step.bat'
+    script.write_text(
+        '@echo off\r\n'
+        f'call "{call}" >nul || exit /b 1\r\n'
+        f'cd /d "{workdir}" || exit /b 1\r\n'
+        f'nmake -f makefile.vc INSTALLDIR="{PREFIX}" TCLDIR="{BUILD / "tcl9.0.5"}" release || exit /b 1\r\n'
+        f'nmake -f makefile.vc INSTALLDIR="{PREFIX}" TCLDIR="{BUILD / "tcl9.0.5"}" install || exit /b 1\r\n',
+        encoding='ascii')
     print('build', workdir, flush=True)
-    subprocess.run(['cmd', '/c', command], check=True)
+    subprocess.run(['cmd', '/c', str(script)], check=True)
 
 
 def inventory():
