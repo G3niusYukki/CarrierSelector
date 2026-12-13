@@ -146,7 +146,7 @@ jobs:
   windows-layout:
     name: Windows Tk 9.0.5 build
     runs-on: windows-2022
-    timeout-minutes: 30
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -164,3 +164,65 @@ jobs:
         run: |
           set -euo pipefail
           "$PY" -u debug-tools/build_tcltk905_windows.py
+      - name: Install Tcl/Tk 9.0.5 into the pinned runtime
+        shell: bash
+        env:
+          PY: ${{ steps.runtime.outputs.python }}
+        run: |
+          set -euo pipefail
+          PYD=.runtime/python
+          R=.runtime/tcltk905-win
+          echo '--- stock runtime ---'
+          find "$PYD/DLLs" -maxdepth 1 \( -iname '*tcl*' -o -iname 'zlib*' \) | sort
+          find "$PYD/tcl" -mindepth 1 -maxdepth 1 | sort
+          "$PY" - <<'PY'
+          import tkinter
+          print('stock patchlevel', tkinter.Tcl().eval('info patchlevel'))
+          PY
+          cp "$R/bin/tcl90.dll" "$R/bin/tcl9tk90.dll" \
+             "$R/bin/zlib1.dll" "$R/bin/libtommath.dll" "$PYD/DLLs/"
+          rm -rf "$PYD/tcl/tcl9.0" "$PYD/tcl/tk9.0" "$PYD/tcl/tcl9"
+          cp -r "$R/lib/tcl9.0" "$PYD/tcl/tcl9.0"
+          cp -r "$R/lib/tk9.0" "$PYD/tcl/tk9.0"
+          cp -r "$R/lib/tcl9" "$PYD/tcl/tcl9"
+          for d in dde1.4 registry1.3; do
+            rm -rf "$PYD/tcl/$d"
+            cp -r "$R/lib/$d" "$PYD/tcl/$d"
+          done
+          "$PY" - <<'PY'
+          import tkinter
+          root = tkinter.Tk()
+          actual = (str(root.tk.call('info', 'patchlevel')),
+                    str(root.tk.call('package', 'provide', 'Tk')),
+                    str(root.tk.call('tk', 'windowingsystem')))
+          print('installed Tcl/Tk', actual)
+          print('tcl_library', root.tk.eval('set tcl_library'))
+          print('tk_library', root.tk.eval('set tk_library'))
+          root.destroy()
+          assert actual == ('9.0.5', '9.0.5', 'win32'), actual
+          PY
+      - name: Run adaptive layout tests on Tcl/Tk 9.0.5
+        shell: bash
+        env:
+          PY: ${{ steps.runtime.outputs.python }}
+        run: |
+          set -euo pipefail
+          "$PY" -m unittest -v test_gui_adaptive_layout 2>&1 | tee adaptive.log
+      - name: Run geometry regression tests on Tcl/Tk 9.0.5
+        if: always()
+        shell: bash
+        env:
+          PY: ${{ steps.runtime.outputs.python }}
+        run: |
+          set -euo pipefail
+          "$PY" -m unittest -v test_rc4_geometry test_gui_polish 2>&1 | tee geometry.log
+      - name: Upload the Windows Tcl/Tk 9.0.5 evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-tk905-evidence
+          path: |
+            adaptive.log
+            geometry.log
+          if-no-files-found: warn
+          retention-days: 14
