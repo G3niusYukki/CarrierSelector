@@ -152,7 +152,11 @@ class AdaptiveLayoutTests(unittest.TestCase):
             self.settle()
             frame = self.app.page_footer_frames[page]
             self.assertTrue(frame.winfo_ismapped(), page)
-            self.assertLessEqual(frame.winfo_height(), 90, page)
+            children=[(c.winfo_class(),c.winfo_reqheight(),c.winfo_height())
+                      for c in frame.winfo_children()]
+            self.assertLessEqual(frame.winfo_height(), 90,
+                                 (page,self.app.host_canvas.winfo_width(),
+                                  frame.winfo_reqheight(),children))
             self.assertTrue(inside(self.action_widget(page), self.root), page)
             self.assertGreater(self.app.host_canvas.winfo_height(), 300, page)
 
@@ -530,8 +534,15 @@ class AdaptiveLayoutTests(unittest.TestCase):
         self.settle()
         # The journal fills the page below its tools; the tools height is
         # font-dependent, so allow the wider platform fonts their space.
+        tools=self.app.log_folder_button.master
+        state=(self.app.log_text.winfo_height(),
+               self.app.host_canvas.winfo_height()-160,
+               tools.winfo_height(),tools.winfo_reqheight(),
+               [(str(b.cget('text')),b.winfo_reqwidth(),b.winfo_reqheight(),
+                 b.grid_info().get('row'),b.grid_info().get('columnspan'))
+                for b in tools.grid_slaves()])
         self.assertGreaterEqual(self.app.log_text.winfo_height(),
-                                self.app.host_canvas.winfo_height() - 160)
+                                self.app.host_canvas.winfo_height() - 160,state)
 
     def sidebar_texts(self):
         def walk(widget):
@@ -778,7 +789,10 @@ class AdaptiveLayoutTests(unittest.TestCase):
                                  self.app.host_canvas.winfo_rooty(),
                                  self.app.host_canvas.winfo_width(),
                                  self.app.host_canvas.winfo_height(),
-                                 widest_descendants(self.app.page_host)))
+                                 widest_descendants(self.app.page_host),
+                                 [(b.winfo_reqwidth(),b.grid_info().get('row'),
+                                   b.grid_info().get('columnspan'))
+                                  for b in getattr(self.app,'theme_buttons',{}).values()]))
             self.assertLessEqual(self.app.page_host.winfo_reqwidth(),
                                  self.app.host_canvas.winfo_width() + 1, page)
 
