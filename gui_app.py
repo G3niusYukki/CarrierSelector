@@ -1001,7 +1001,8 @@ class Window:
         width=max(1,canvas.winfo_width(),host.winfo_reqwidth())
         height=max(1,canvas.winfo_height(),host.winfo_reqheight())
         signature=(width,height,int(self.font_size.get()),self.theme.get())
-        fit_signature=(width,int(self.font_size.get()),self.theme.get())
+        fit_signature=(max(1,canvas.winfo_width()),
+                       int(self.font_size.get()),self.theme.get())
         if (page not in self._layout_dirty
                 and self._layout_applied.get(page)==signature
                 and self._fit_signature.get(page)==fit_signature):
@@ -1321,7 +1322,10 @@ class Window:
         self._enter_shell(name)
         try:
             canvas=self.host_canvas
-            width=max(1,canvas.winfo_width(),self.page_hosts[name].winfo_reqwidth())
+            # Fits are budgeted from the viewport itself: a host requested
+            # width larger than the canvas must not make an older, wider fit
+            # look current on a narrower window.
+            width=max(1,canvas.winfo_width())
             signature=(width,int(self.font_size.get()),self.theme.get())
             if self._fit_signature.get(name)==signature:
                 return

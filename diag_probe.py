@@ -1,7 +1,7 @@
 """Temporary timing probe for platform layout diagnostics."""
 import time
 import tkinter as tk
-from gui_app import Window
+from gui_app import RoundedPanel, Window
 from gui_backend import Engine
 from test_gui_backend import FakeCore
 
@@ -35,6 +35,20 @@ def main():
 
     app._measure_text = measure
     app._reflow_page = reflow
+    draw_stats = {'calls': 0, 'total_ms': 0.0, 'sizes': {}}
+    original_draw = RoundedPanel._draw
+
+    def draw(panel, _event=None):
+        start = time.perf_counter()
+        result = original_draw(panel, _event)
+        spent = ms(start)
+        size = (panel.winfo_width(), panel.winfo_height())
+        draw_stats['calls'] += 1
+        draw_stats['total_ms'] = round(draw_stats['total_ms'] + spent, 1)
+        draw_stats['sizes'][size] = draw_stats['sizes'].get(size, 0) + 1
+        return result
+
+    RoundedPanel._draw = draw
 
     def pump(label, rounds):
         for index in range(rounds):
@@ -52,11 +66,29 @@ def main():
                   flush=True)
 
     pump('startup', 3)
+    print('startup_draws', draw_stats, flush=True)
+
+    app.show_page('Пакеты')
+    width, height = root.minsize()
+    root.geometry(f'{width}x{height}')
+    pump('minimum11', 3)
+    wrap = app.catalog_viewport
+    print('minimum11_state',
+          'canvas', app.host_canvas.winfo_width(),
+          'page_req', app.page_host.winfo_reqwidth(),
+          'hscroll', app.host_hscroll.winfo_ismapped(),
+          'fit', app._fit_signature.get('Пакеты'),
+          'applied', app._layout_applied.get('Пакеты'),
+          'catalog_req', wrap.winfo_reqwidth(),
+          'catalog_actual', wrap.winfo_width(),
+          flush=True)
+
     app.font_size.set(18)
     start = time.perf_counter()
     app.configure_style()
     print('configure18_ms', ms(start), flush=True)
     pump('font18', 5)
+    print('font18_draws', draw_stats, flush=True)
 
     app._fit_signature.clear()
     start = time.perf_counter()
