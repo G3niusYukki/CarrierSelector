@@ -192,6 +192,7 @@ class Window:
         self._layout_apply_pending=False
         self._scrollbar_visibility={}; self._scrollbar_jobs={}
         self._panel_dirty=set(); self._panel_job=None
+        self._heading_refresh_job=None
         self.root._cs_panel_owner=self
         self._page_scroll_running=False
         self._layout_applied={}; self._layout_dirty=set()
@@ -1477,8 +1478,16 @@ class Window:
                     self.root.after_idle(self._refresh_cache_after_switch)
         # The activated page has real geometry now; remeasure its static
         # heading rule after the deferred layout transaction completes.
-        try:self.root.after(1,self._refresh_heading_rules)
+        job=getattr(self,'_heading_refresh_job',None)
+        if job is not None:
+            try:self.root.after_cancel(job)
+            except tk.TclError:pass
+            self._heading_refresh_job=None
+        try:self._heading_refresh_job=self.root.after(1,self._run_heading_refresh)
         except tk.TclError:pass
+    def _run_heading_refresh(self):
+        self._heading_refresh_job=None
+        self._refresh_heading_rules()
     def _refresh_cache_after_switch(self):
         if self.current_page!='Управление кешем' or not self.autoload:return
         self.refresh_cache_inventory()
@@ -3816,6 +3825,11 @@ class Window:
             except tk.TclError:pass
             self._panel_job=None
         self._panel_dirty.clear()
+        job=getattr(self,'_heading_refresh_job',None)
+        if job is not None:
+            try:self.root.after_cancel(job)
+            except tk.TclError:pass
+            self._heading_refresh_job=None
         try:
             if getattr(self.root,'_cs_panel_owner',None) is self:
                 del self.root._cs_panel_owner
