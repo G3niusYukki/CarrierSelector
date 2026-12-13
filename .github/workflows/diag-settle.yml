@@ -43,7 +43,9 @@ jobs:
         run: |
           set +e
           CS_PYTHON="$PY" CS_TCLTK_PREFIX="$TCLTK" \
-            bash tools/run_macos_tk905.sh -m unittest -v test_gui_adaptive_layout
+            bash tools/run_macos_tk905.sh -m unittest -v \
+              test_core_audit test_device_art test_fetch_device_art \
+              test_gui_adaptive_layout
           echo TESTS_EXIT=$?
 
   macos-intel:
@@ -75,7 +77,9 @@ jobs:
         run: |
           set +e
           CS_PYTHON="$PY" CS_TCLTK_PREFIX="$TCLTK" \
-            bash tools/run_macos_tk905.sh -m unittest -v test_gui_adaptive_layout
+            bash tools/run_macos_tk905.sh -m unittest -v \
+              test_core_audit test_device_art test_fetch_device_art \
+              test_gui_adaptive_layout
           echo TESTS_EXIT=$?
 
   windows:
@@ -109,7 +113,6 @@ jobs:
         run: |
           set +e
           "$PY" -m unittest -v \
-            test_gui_adaptive_layout.AdaptiveLayoutTests.test_default_font_pages_fit_the_startup_window \
-            test_gui_adaptive_layout.AdaptiveLayoutTests.test_pages_fit_the_minimum_width_without_page_scroll \
-            test_gui_adaptive_layout.AdaptiveLayoutTests.test_large_fonts_keep_controls_visible
+            test_core_audit test_device_art test_fetch_device_art \
+            test_gui_adaptive_layout
           echo TESTS_EXIT=$?
