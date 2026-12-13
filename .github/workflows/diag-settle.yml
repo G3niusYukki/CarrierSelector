@@ -156,51 +156,7 @@ jobs:
         uses: ./.github/actions/runtime
         with:
           runtime-key: windows-x64
-          build-tcltk: "false"
-      - name: Build Tcl/Tk 9.0.5 from pinned sources
-        shell: bash
-        env:
-          PY: ${{ steps.runtime.outputs.python }}
-        run: |
-          set -euo pipefail
-          "$PY" -u debug-tools/build_tcltk905_windows.py
-      - name: Install Tcl/Tk 9.0.5 into the pinned runtime
-        shell: bash
-        env:
-          PY: ${{ steps.runtime.outputs.python }}
-        run: |
-          set -euo pipefail
-          PYD=.runtime/python
-          R=.runtime/tcltk905-win
-          echo '--- stock runtime ---'
-          find "$PYD/DLLs" -maxdepth 1 \( -iname '*tcl*' -o -iname 'zlib*' \) | sort
-          find "$PYD/tcl" -mindepth 1 -maxdepth 1 | sort
-          "$PY" - <<'PY'
-          import tkinter
-          print('stock patchlevel', tkinter.Tcl().eval('info patchlevel'))
-          PY
-          cp "$R/bin/tcl90.dll" "$R/bin/tcl9tk90.dll" \
-             "$R/bin/zlib1.dll" "$R/bin/libtommath.dll" "$PYD/DLLs/"
-          rm -rf "$PYD/tcl/tcl9.0" "$PYD/tcl/tk9.0" "$PYD/tcl/tcl9"
-          cp -r "$R/lib/tcl9.0" "$PYD/tcl/tcl9.0"
-          cp -r "$R/lib/tk9.0" "$PYD/tcl/tk9.0"
-          cp -r "$R/lib/tcl9" "$PYD/tcl/tcl9"
-          for d in dde1.4 registry1.3; do
-            rm -rf "$PYD/tcl/$d"
-            cp -r "$R/lib/$d" "$PYD/tcl/$d"
-          done
-          "$PY" - <<'PY'
-          import tkinter
-          root = tkinter.Tk()
-          actual = (str(root.tk.call('info', 'patchlevel')),
-                    str(root.tk.call('package', 'provide', 'Tk')),
-                    str(root.tk.call('tk', 'windowingsystem')))
-          print('installed Tcl/Tk', actual)
-          print('tcl_library', root.tk.eval('set tcl_library'))
-          print('tk_library', root.tk.eval('set tk_library'))
-          root.destroy()
-          assert actual == ('9.0.5', '9.0.5', 'win32'), actual
-          PY
+          build-tcltk: "true"
       - name: Install build dependencies
         shell: bash
         env:

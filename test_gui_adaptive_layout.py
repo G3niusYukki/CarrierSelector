@@ -170,7 +170,16 @@ class AdaptiveLayoutTests(unittest.TestCase):
                       for c in frame.winfo_children()]
             self.assertLessEqual(frame.winfo_height(), 90,
                                  (page,self.app.host_canvas.winfo_width(),
-                                  frame.winfo_reqheight(),children))
+                                  frame.winfo_reqheight(),children,
+                                  (self.root.winfo_width(),self.root.winfo_height(),
+                                   self.root.winfo_screenwidth(),self.root.winfo_screenheight(),
+                                   self.root.tk.call('tk','scaling')),
+                                  [(c.winfo_class(),c.winfo_reqheight(),c.winfo_height(),
+                                    c.winfo_reqwidth(),c.winfo_width(),
+                                    c.grid_info().get('row'),c.grid_info().get('column'),
+                                    c.grid_info().get('pady'))
+                                   for c in (frame.winfo_children()[0].winfo_children()
+                                             if frame.winfo_children() else ())]))
             self.assertTrue(inside(self.action_widget(page), self.root), page)
             self.assertGreater(self.app.host_canvas.winfo_height(), 300, page)
 
