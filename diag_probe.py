@@ -38,9 +38,9 @@ def main():
     draw_stats = {'calls': 0, 'total_ms': 0.0, 'sizes': {}}
     original_draw = RoundedPanel._draw
 
-    def draw(panel, _event=None):
+    def draw(panel, _event=None, settled=False):
         start = time.perf_counter()
-        result = original_draw(panel, _event)
+        result = original_draw(panel, _event, settled=settled)
         spent = ms(start)
         size = (panel.winfo_width(), panel.winfo_height())
         draw_stats['calls'] += 1
@@ -81,6 +81,16 @@ def main():
           'applied', app._layout_applied.get('Пакеты'),
           'catalog_req', wrap.winfo_reqwidth(),
           'catalog_actual', wrap.winfo_width(),
+          flush=True)
+
+    app.show_page('Журнал операций')
+    pump('journal11', 3)
+    journal = app.log_folder_button.master
+    print('journal11_state',
+          'canvas', app.host_canvas.winfo_width(),
+          'page_req', app.page_host.winfo_reqwidth(),
+          'hscroll', app.host_hscroll.winfo_ismapped(),
+          'tools_req', journal.winfo_reqwidth(),
           flush=True)
 
     app.font_size.set(18)

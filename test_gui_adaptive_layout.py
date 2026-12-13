@@ -770,6 +770,12 @@ class AdaptiveLayoutTests(unittest.TestCase):
             if widget.winfo_ismapped():
                 self.assertTrue(inside(widget, self.app.host_canvas),
                                 (str(widget), widget.winfo_class(),
+                                 widget.winfo_rootx(), widget.winfo_rooty(),
+                                 widget.winfo_width(), widget.winfo_height(),
+                                 self.app.host_canvas.winfo_rootx(),
+                                 self.app.host_canvas.winfo_rooty(),
+                                 self.app.host_canvas.winfo_width(),
+                                 self.app.host_canvas.winfo_height(),
                                  widest_descendants(self.app.page_host)))
             self.assertLessEqual(self.app.page_host.winfo_reqwidth(),
                                  self.app.host_canvas.winfo_width() + 1, page)
@@ -1041,6 +1047,12 @@ class AdaptiveLayoutTests(unittest.TestCase):
             if widget.winfo_ismapped():
                 self.assertTrue(inside(widget, self.app.host_canvas),
                                 (str(widget), widget.winfo_class(),
+                                 widget.winfo_rootx(), widget.winfo_rooty(),
+                                 widget.winfo_width(), widget.winfo_height(),
+                                 self.app.host_canvas.winfo_rootx(),
+                                 self.app.host_canvas.winfo_rooty(),
+                                 self.app.host_canvas.winfo_width(),
+                                 self.app.host_canvas.winfo_height(),
                                  widest_descendants(self.app.page_host)))
 
 
