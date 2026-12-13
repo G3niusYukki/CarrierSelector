@@ -1,0 +1,54 @@
+# Diagnostic only: paired cold/warm activation trace on macOS ARM.
+name: Diagnostic ARM packets
+
+on:
+  push:
+    branches: [diag/arm-packets]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUNBUFFERED: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: "utf-8"
+
+jobs:
+  diag:
+    name: Trace Пакеты vs Настройки
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install the pinned runtime
+        id: runtime
+        uses: ./.github/actions/runtime
+        with:
+          runtime-key: macos-arm64
+          build-tcltk: "true"
+      - name: Install dependencies
+        shell: bash
+        env:
+          PY: ${{ steps.runtime.outputs.python }}
+        run: |
+          set -euo pipefail
+          "$PY" -m pip install --disable-pip-version-check -r requirements-build.txt
+      - name: Trace
+        shell: bash
+        env:
+          PY: ${{ steps.runtime.outputs.python }}
+          TCLTK: ${{ steps.runtime.outputs['tcltk-prefix'] }}
+        run: |
+          set -euo pipefail
+          CS_PYTHON="$PY" CS_TCLTK_PREFIX="$TCLTK" \
+            bash tools/run_macos_tk905.sh diag_arm.py 2>&1 | tee diag.log
+      - name: Upload the trace
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: diag-arm-packets
+          path: diag.log
+          if-no-files-found: warn
+          retention-days: 7
