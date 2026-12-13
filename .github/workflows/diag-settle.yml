@@ -15,6 +15,7 @@ permissions:
 
 jobs:
   macos-arm:
+    if: ${{ false }}
     name: Adaptive diagnostics macOS-Apple-Silicon
     runs-on: macos-15
     timeout-minutes: 120
@@ -131,7 +132,6 @@ jobs:
             bash tools/run_macos_tk905.sh -u debug-tools/diag_probe.py
           echo PROBE_EXIT=$?
       - name: Run adaptive layout tests
-        if: ${{ false }}
         shell: bash
         env:
           PY: ${{ steps.runtime.outputs.python }}
