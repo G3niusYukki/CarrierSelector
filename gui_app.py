@@ -1947,6 +1947,8 @@ class Window:
                     if same!=want:widget.grid_configure(**kw)
                 def set_wrap(value):
                     value=int(value)
+                    allocated=progress_label.winfo_width()
+                    if allocated>1:value=max(1,min(value,allocated))
                     if int(float(progress_label.cget('wraplength') or 0))!=value:
                         progress_label.configure(wraplength=value)
                 if mode=='row':
@@ -1959,21 +1961,21 @@ class Window:
                 elif mode=='download_slot_row0':
                     place(self.progress_slot,row=0,column=0,columnspan=1,sticky='w',padx=0,pady=0)
                     place(self.download_button,row=0,column=3,columnspan=1,sticky='e',padx=0,pady=0)
-                    place(self.cancel_button,row=1,column=0,columnspan=4,sticky='e',padx=0,pady=(6,0))
+                    place(self.cancel_button,row=1,column=0,columnspan=4,sticky='e',padx=0,pady=(2,0))
                     budget=max(120,width-(slot+start+16))
                     place(self.progress_holder,row=0,column=1,columnspan=2,sticky='ew',padx=(8,8),pady=0)
                     set_wrap(budget)
                 elif mode=='slot_cancel_row1':
                     place(self.download_button,row=0,column=3,columnspan=1,sticky='e',padx=0,pady=0)
-                    place(self.progress_slot,row=1,column=0,columnspan=1,sticky='w',padx=0,pady=(6,0))
-                    place(self.cancel_button,row=1,column=1,columnspan=3,sticky='e',padx=(8,0),pady=(6,0))
+                    place(self.progress_slot,row=1,column=0,columnspan=1,sticky='w',padx=0,pady=(2,0))
+                    place(self.cancel_button,row=1,column=1,columnspan=3,sticky='e',padx=(8,0),pady=(2,0))
                     budget=max(120,width-start-16)
                     place(self.progress_holder,row=0,column=0,columnspan=3,sticky='ew',padx=(0,8),pady=0)
                     set_wrap(budget)
                 else:
                     place(self.download_button,row=0,column=3,columnspan=1,sticky='e',padx=0,pady=0)
-                    place(self.progress_slot,row=1,column=0,columnspan=1,sticky='w',padx=0,pady=(6,0))
-                    place(self.cancel_button,row=2,column=0,columnspan=4,sticky='e',padx=0,pady=(6,0))
+                    place(self.progress_slot,row=1,column=0,columnspan=1,sticky='w',padx=0,pady=(2,0))
+                    place(self.cancel_button,row=2,column=0,columnspan=4,sticky='e',padx=0,pady=(2,0))
                     budget=max(120,width-start-16)
                     place(self.progress_holder,row=0,column=0,columnspan=3,sticky='ew',padx=(0,8),pady=0)
                     set_wrap(budget)
@@ -2007,13 +2009,14 @@ class Window:
                         remaining=remaining[end:].lstrip()
                     shown='\n'.join(lines)
                     if str(self.progress_display.get())!=shown:self.progress_display.set(shown)
-                    wanted=max(1,len(lines))*font.metrics('linespace')+6
+                    wanted=max(1,progress_label.winfo_reqheight())
                     if int(self.progress_holder.cget('height'))!=wanted:
                         self.progress_holder.configure(height=wanted)
             except tk.TclError:
                 pass
         self._fit_progress=fit_progress
         self._on_viewport(fit_progress)
+        progress_label.bind('<Configure>',fit_progress,add='+')
         def progress_changed(*_args):
             fit_progress()
         self._progress_trace=self.progress_text.trace_add('write',progress_changed)
