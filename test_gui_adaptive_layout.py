@@ -28,6 +28,26 @@ def inside(widget, container):
             <= container.winfo_rooty() + container.winfo_height())
 
 
+def widest_descendants(widget, limit=8):
+    rows = []
+    stack = [widget]
+    while stack:
+        parent = stack.pop()
+        for child in parent.winfo_children():
+            stack.append(child)
+            try:
+                request = child.winfo_reqwidth()
+            except tk.TclError:
+                continue
+            text = ''
+            try:
+                text = str(child.cget('text'))[:24]
+            except tk.TclError:
+                pass
+            rows.append((request, str(child), child.winfo_class(), text))
+    return sorted(rows, reverse=True)[:limit]
+
+
 class AdaptiveLayoutTests(unittest.TestCase):
     def setUp(self):
         self.core = FakeCore()
@@ -49,6 +69,7 @@ class AdaptiveLayoutTests(unittest.TestCase):
         deadline=time.monotonic()+5.0
         last=None
         stable=0
+        history=[]
         while time.monotonic()<deadline:
             self.root.update_idletasks()
             self.root.update()
@@ -68,13 +89,30 @@ class AdaptiveLayoutTests(unittest.TestCase):
                    and not self.app._height_jobs
                    and not self.app._scrollbar_jobs
                    and not self.app._scrollbar_visibility)
+            history.append((quiet,signature))
+            del history[:-6]
             stable=stable+1 if quiet and signature==last else 0
             last=signature
             if stable>=2:return
             time.sleep(0.005)
-        self.fail(f'layout did not settle: job={self.app._page_scroll_job} '
-                  f'correction={self.app._page_scroll_correction} '
-                  f'running={self.app._page_scroll_running} last={last}')
+        app=self.app;page=app.current_page
+        height_pages=[name for name,canvas in app.page_canvases.items()
+                      if canvas in app._height_jobs]
+        pending=(f'page_job={app._page_scroll_job} '
+                 f'page_correction={app._page_scroll_correction} '
+                 f'all_jobs={app._all_pages_job}/'
+                 f'{app._all_pages_correction} '
+                 f'running={app._page_scroll_running} '
+                 f'height_jobs={height_pages} '
+                 f'height_retries={len(app._height_retries)} '
+                 f'scrollbar_jobs={len(app._scrollbar_jobs)} '
+                 f'scrollbar_visibility={len(app._scrollbar_visibility)} '
+                 f'dirty={sorted(app._layout_dirty)} '
+                 f'epoch={app._layout_epoch.get(page)} '
+                 f'applied={app._layout_applied.get(page)} '
+                 f'fit={app._fit_signature.get(page)}')
+        self.fail(f'layout did not settle: {pending} '
+                  f'history={history} last={last}')
 
     def _descendants(self, widget):
         for child in widget.winfo_children():
@@ -711,9 +749,10 @@ class AdaptiveLayoutTests(unittest.TestCase):
             self.app.show_page(page)
             self.settle()
             canvas=self.app.host_canvas
-            self.assertFalse(self.app.host_hscroll.winfo_ismapped(),
-                             (page,canvas.winfo_width(),self.app.page_host.winfo_reqwidth(),
-                              canvas.cget('scrollregion'),canvas.xview()))
+            if self.app.host_hscroll.winfo_ismapped():
+                self.fail((page,canvas.winfo_width(),self.app.page_host.winfo_reqwidth(),
+                           canvas.cget('scrollregion'),canvas.xview(),
+                           widest_descendants(self.app.page_host)))
         self.app.font_size.set(18)
         self.app.configure_style()
         self.settle()
@@ -726,7 +765,8 @@ class AdaptiveLayoutTests(unittest.TestCase):
         for widget in self._descendants(self.app.pages['Настройки']):
             if widget.winfo_ismapped():
                 self.assertTrue(inside(widget, self.app.host_canvas),
-                                (str(widget), widget.winfo_class()))
+                                (str(widget), widget.winfo_class(),
+                                 widest_descendants(self.app.page_host)))
             self.assertLessEqual(self.app.page_host.winfo_reqwidth(),
                                  self.app.host_canvas.winfo_width() + 1, page)
 
@@ -744,9 +784,10 @@ class AdaptiveLayoutTests(unittest.TestCase):
             self.assertEqual(self.app.current_page, page)
             self.assertIs(self.app._active_shell, self.app.shells[page], page)
             canvas=self.app.host_canvas
-            self.assertFalse(self.app.host_hscroll.winfo_ismapped(),
-                             (page,canvas.winfo_width(),self.app.page_host.winfo_reqwidth(),
-                              canvas.cget('scrollregion'),canvas.xview()))
+            if self.app.host_hscroll.winfo_ismapped():
+                self.fail((page,canvas.winfo_width(),self.app.page_host.winfo_reqwidth(),
+                           canvas.cget('scrollregion'),canvas.xview(),
+                           widest_descendants(self.app.page_host)))
 
     def test_download_status_wraps_instead_of_clipping(self):
         self.use_font(16)
@@ -979,9 +1020,10 @@ class AdaptiveLayoutTests(unittest.TestCase):
             self.app.show_page(page)
             self.settle()
             canvas=self.app.host_canvas
-            self.assertFalse(self.app.host_hscroll.winfo_ismapped(),
-                             (page,canvas.winfo_width(),self.app.page_host.winfo_reqwidth(),
-                              canvas.cget('scrollregion'),canvas.xview()))
+            if self.app.host_hscroll.winfo_ismapped():
+                self.fail((page,canvas.winfo_width(),self.app.page_host.winfo_reqwidth(),
+                           canvas.cget('scrollregion'),canvas.xview(),
+                           widest_descendants(self.app.page_host)))
         self.app.font_size.set(18)
         self.app.configure_style()
         self.settle()
@@ -994,7 +1036,8 @@ class AdaptiveLayoutTests(unittest.TestCase):
         for widget in self._descendants(self.app.pages['Настройки']):
             if widget.winfo_ismapped():
                 self.assertTrue(inside(widget, self.app.host_canvas),
-                                (str(widget), widget.winfo_class()))
+                                (str(widget), widget.winfo_class(),
+                                 widest_descendants(self.app.page_host)))
 
 
 if __name__ == '__main__':
