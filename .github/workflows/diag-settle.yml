@@ -79,6 +79,7 @@ jobs:
           echo TESTS_EXIT=$?
 
   macos-intel:
+    if: ${{ false }}
     name: Adaptive diagnostics macOS-Intel
     runs-on: macos-15-intel
     timeout-minutes: 120
@@ -143,8 +144,7 @@ jobs:
           echo TESTS_EXIT=$?
 
   windows-layout:
-    if: ${{ false }}
-    name: Windows runtime layout
+    name: Windows Tk 9.0.5 build
     runs-on: windows-2022
     timeout-minutes: 30
     steps:
@@ -157,28 +157,10 @@ jobs:
         with:
           runtime-key: windows-x64
           build-tcltk: "false"
-      - name: Inspect the runtime and toolchain
+      - name: Build Tcl/Tk 9.0.5 from pinned sources
         shell: bash
         env:
           PY: ${{ steps.runtime.outputs.python }}
         run: |
           set -euo pipefail
-          "$PY" - <<'PY'
-          import os, sys, sysconfig, tkinter
-          root='.runtime/python'
-          print('PYTHON', sys.version)
-          print('PATCHLEVEL', tkinter.Tk().tk.call('info','patchlevel'))
-          for base, dirs, files in os.walk(root):
-              depth=base[len(root):].count(os.sep)
-              if depth>3: dirs[:]=[]; continue
-              for name in sorted(files):
-                  low=name.lower()
-                  if 'tcl' in low or 'tk' in low or name.endswith(('.dll','.pyd','.lib')):
-                      print('FILE', os.path.join(base,name)[len(root)+1:])
-          import _tkinter
-          print('TKINTER', _tkinter.__file__)
-          print('VERSION', sysconfig.get_config_var('version'))
-          PY
-          command -v cl || true
-          command -v nmake || true
-          command -v dumpbin || true
+          "$PY" -u debug-tools/build_tcltk905_windows.py
