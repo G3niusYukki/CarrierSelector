@@ -95,7 +95,9 @@ class AdaptiveLayoutTests(unittest.TestCase):
             del history[:-6]
             stable=stable+1 if quiet and signature==last else 0
             last=signature
-            if stable>=2:return
+            if stable>=2:
+                if time.monotonic()<=deadline:return
+                break
             time.sleep(0.005)
         app=self.app;page=app.current_page
         height_pages=[name for name,canvas in app.page_canvases.items()
@@ -850,13 +852,26 @@ class AdaptiveLayoutTests(unittest.TestCase):
         app.font_size.set(18)
         app.configure_style()
         def settle():
-            for _ in range(400):
-                if not root.tk.dooneevent(_tkinter.IDLE_EVENTS | _tkinter.DONT_WAIT):
-                    break
-            for _ in range(25):
-                if not root.tk.dooneevent(_tkinter.ALL_EVENTS | _tkinter.DONT_WAIT):
-                    break
-            time.sleep(0.02)
+            # Wait until the deferred layout pipeline is empty, keeping the
+            # same five-second limit as the class-level helper.
+            deadline=time.monotonic()+5.0
+            while time.monotonic()<deadline:
+                for _ in range(400):
+                    if not root.tk.dooneevent(_tkinter.IDLE_EVENTS | _tkinter.DONT_WAIT):
+                        break
+                for _ in range(25):
+                    if not root.tk.dooneevent(_tkinter.ALL_EVENTS | _tkinter.DONT_WAIT):
+                        break
+                pending=(app._page_scroll_job is not None
+                         or app._page_scroll_correction is not None
+                         or app._page_scroll_running
+                         or bool(app._height_jobs)
+                         or bool(app._scrollbar_jobs)
+                         or app._panel_job is not None
+                         or bool(app._panel_dirty))
+                if not pending:return
+                time.sleep(0.005)
+            self.fail('APN layout did not settle')
         width, height = root.minsize()
         root.geometry(f'{width}x{height}')
         root.update();settle()
@@ -871,7 +886,11 @@ class AdaptiveLayoutTests(unittest.TestCase):
             self.assertTrue(button.winfo_ismapped(), str(button))
             self.assertGreaterEqual(button.winfo_rootx(), left, str(button))
             self.assertLessEqual(button.winfo_rootx()+button.winfo_width(), right+1,
-                                 str(button))
+                                 (str(button),
+                                  app._fit_signature.get('APN и MMS'),
+                                  app._layout_applied.get('APN и MMS'),
+                                  app.host_canvas.itemcget(app.page_host_window,'width'),
+                                  app.page_host.winfo_reqwidth()))
         self.assertFalse(app.host_hscroll.winfo_ismapped())
 
     def test_cache_table_hides_its_scrollbar_when_columns_fit(self):

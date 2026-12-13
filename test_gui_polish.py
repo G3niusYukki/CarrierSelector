@@ -907,7 +907,7 @@ class ScrollRoutingTests(unittest.TestCase):
         from tkinter import ttk
         tall=ttk.Frame(self.app.pages['Пакеты'],height=2200)
         tall.pack(fill='x')
-        self.root.update_idletasks();self.app._sync_page_scroll();self.root.update_idletasks()
+        self.root.update_idletasks();self.app._sync_page_scroll();self.root.update_idletasks();self.root.update()
         before=self.app.host_canvas.yview()
         event=type('Event',(),{'widget':self.app.host_canvas,'num':5,'state':0,'delta':0})()
         self.assertEqual(self.app._on_scroll_event(event),'break');self.root.update()
@@ -928,7 +928,7 @@ class ScrollRoutingTests(unittest.TestCase):
         from tkinter import ttk
         wide=ttk.Frame(self.app.pages['Пакеты'],width=4000,height=20)
         wide.pack(fill='x')
-        self.root.update_idletasks();self.app._sync_page_scroll();self.root.update_idletasks()
+        self.root.update_idletasks();self.app._sync_page_scroll();self.root.update_idletasks();self.root.update()
         self.app.host_canvas.xview_moveto(0)
         before=self.app.host_canvas.xview()
         event=type('Event',(),{'widget':self.app.host_canvas,'num':7,'state':0,'delta':0})()

@@ -166,9 +166,6 @@ def measure(samples: int) -> dict:
             # configure_style prepares all eight shells with this layout.
             last_font = dict.fromkeys(pages, layout_font)
             last_theme = dict.fromkeys(pages, layout_theme)
-            prepared = app._fit_signature.get(name)
-            if prepared is None or prepared[1:] != (layout_font, layout_theme):
-                raise RuntimeError(f"{name}: fit signature was not prepared for the timed activation")
             last_font[other] = layout_font
             last_theme[other] = layout_theme
             started = time.perf_counter()
