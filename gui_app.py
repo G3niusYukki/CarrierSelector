@@ -1891,44 +1891,96 @@ class Window:
                                            for line in label.splitlines()),default=0)
                         return insets+current_width
                     return insets+font.measure(text)
+                for button,text in (
+                        (self.download_button,'Скачать все пакеты'),
+                        (self.cancel_button,'Отменить после текущего пакета')):
+                    button.configure(width=0)
+                    if str(button.cget('text'))!=text:button.configure(text=text)
+                def raw_req(button,text):
+                    current=str(button.cget('text'))
+                    current_width=max((font.measure(line)
+                                       for line in current.splitlines()),default=0)
+                    insets=max(0,button.winfo_reqwidth()-current_width)
+                    return insets+font.measure(text),insets
+                start_raw,start_inset=raw_req(self.download_button,'Скачать все пакеты')
+                cancel_raw,cancel_inset=raw_req(
+                    self.cancel_button,'Отменить после текущего пакета')
                 slot=int(self.progress_slot.cget('width'))
-                cancel=inset_req(self.cancel_button,'Отменить после текущего пакета')
-                start=inset_req(self.download_button,'Скачать все пакеты')
-                # slot padx 8 plus cancel padx 6 are the only gaps.
-                controls=slot+cancel+start+14
+                def wrap_to(button,text,budget,inset):
+                    if inset+font.measure(text)<=budget:
+                        if str(button.cget('text'))!=text:button.configure(text=text)
+                        return inset+font.measure(text)
+                    label=self.wrapped_label(text,budget,font,inset=inset)
+                    if str(button.cget('text'))!=label:button.configure(text=label)
+                    return inset+max((font.measure(line)
+                                      for line in label.splitlines()),default=0)
+                if slot+cancel_raw+start_raw+14<=width:
+                    mode='row'
+                    cancel=wrap_to(self.cancel_button,'Отменить после текущего пакета',width,cancel_inset)
+                    start=wrap_to(self.download_button,'Скачать все пакеты',width,start_inset)
+                elif slot+start_raw+8<=width:
+                    mode='download_slot_row0'
+                    cancel=wrap_to(self.cancel_button,'Отменить после текущего пакета',width,cancel_inset)
+                    start=wrap_to(self.download_button,'Скачать все пакеты',width,start_inset)
+                elif slot+cancel_raw+8<=width:
+                    mode='slot_cancel_row1'
+                    cancel=wrap_to(self.cancel_button,'Отменить после текущего пакета',
+                                   max(60,width-slot-8),cancel_inset)
+                    start=wrap_to(self.download_button,'Скачать все пакеты',width,start_inset)
+                else:
+                    mode='three_rows'
+                    cancel=wrap_to(self.cancel_button,'Отменить после текущего пакета',width,cancel_inset)
+                    start=wrap_to(self.download_button,'Скачать все пакеты',width,start_inset)
                 text=self._measure_text(str(self.progress_text.get()),width)
+                def norm(value):
+                    if isinstance(value,(tuple,list)):
+                        return tuple(str(v) for v in value)
+                    return (str(value),str(value))
                 def place(widget,**kw):
                     info=widget.grid_info()
                     same=(int(info.get('row',0)),int(info.get('column',0)),
-                          int(info.get('columnspan',1)),str(info.get('sticky','')))
-                    want=(kw.get('row',0),kw.get('column',0),kw.get('columnspan',1),kw.get('sticky',''))
+                          int(info.get('columnspan',1)),str(info.get('sticky','')),
+                          norm(info.get('padx',0)),norm(info.get('pady',0)))
+                    want=(kw.get('row',0),kw.get('column',0),kw.get('columnspan',1),
+                          kw.get('sticky','') or str(info.get('sticky','')),
+                          norm(kw.get('padx',0)),norm(kw.get('pady',0)))
                     if same!=want:widget.grid_configure(**kw)
                 def set_wrap(value):
                     value=int(value)
                     if int(float(progress_label.cget('wraplength') or 0))!=value:
                         progress_label.configure(wraplength=value)
-                if controls>width:
-                    # Cancel starts the second row; the status moves beside
-                    # Download when it fits there, otherwise to its own row.
+                if mode=='row':
+                    place(self.progress_slot,row=0,column=1,columnspan=1,sticky='e',padx=(8,0),pady=0)
+                    place(self.cancel_button,row=0,column=2,columnspan=1,sticky='e',padx=(6,0),pady=0)
+                    place(self.download_button,row=0,column=3,columnspan=1,sticky='e',padx=0,pady=0)
+                    budget=max(120,width-(slot+cancel+start+14))
+                    place(self.progress_holder,row=0,column=0,columnspan=1,sticky='ew',padx=0,pady=0)
+                    set_wrap(budget)
+                elif mode=='download_slot_row0':
+                    place(self.progress_slot,row=0,column=0,columnspan=1,sticky='w',padx=0,pady=0)
+                    place(self.download_button,row=0,column=3,columnspan=1,sticky='e',padx=0,pady=0)
+                    place(self.cancel_button,row=1,column=0,columnspan=4,sticky='e',padx=0,pady=(6,0))
+                    budget=max(120,width-(slot+start+16))
+                    place(self.progress_holder,row=0,column=1,columnspan=2,sticky='ew',padx=(8,8),pady=0)
+                    set_wrap(budget)
+                elif mode=='slot_cancel_row1':
                     place(self.download_button,row=0,column=3,columnspan=1,sticky='e',padx=0,pady=0)
                     place(self.progress_slot,row=1,column=0,columnspan=1,sticky='w',padx=0,pady=(6,0))
                     place(self.cancel_button,row=1,column=1,columnspan=3,sticky='e',padx=(8,0),pady=(6,0))
-                    if text+8+start<=width:
-                        place(self.progress_holder,row=0,column=0,columnspan=3,sticky='w',padx=(0,8),pady=0)
-                        set_wrap(max(120,width-8))
-                    else:
-                        place(self.progress_holder,row=2,column=0,columnspan=4,sticky='ew',padx=0,pady=(4,0))
-                        set_wrap(max(120,width-8))
+                    budget=max(120,width-start-16)
+                    place(self.progress_holder,row=0,column=0,columnspan=3,sticky='ew',padx=(0,8),pady=0)
+                    set_wrap(budget)
                 else:
                     place(self.download_button,row=0,column=3,columnspan=1,sticky='e',padx=0,pady=0)
-                    place(self.cancel_button,row=0,column=2,columnspan=1,sticky='e',padx=(6,0),pady=0)
-                    place(self.progress_slot,row=0,column=1,columnspan=1,sticky='e',padx=(8,0),pady=0)
-                    if text+controls>width:
-                        place(self.progress_holder,row=1,column=0,columnspan=4,sticky='ew',padx=0,pady=(6,0))
-                        set_wrap(max(120,width-8))
-                    else:
-                        place(self.progress_holder,row=0,column=0,columnspan=1,sticky='ew',padx=0,pady=0)
-                        set_wrap(max(120,width-controls-4))
+                    place(self.progress_slot,row=1,column=0,columnspan=1,sticky='w',padx=0,pady=(6,0))
+                    place(self.cancel_button,row=2,column=0,columnspan=4,sticky='e',padx=0,pady=(6,0))
+                    budget=max(120,width-start-16)
+                    place(self.progress_holder,row=0,column=0,columnspan=3,sticky='ew',padx=(0,8),pady=0)
+                    set_wrap(budget)
+                # The slot holds no text when idle; keep its width bounded by
+                # the space the current mode leaves.
+                try:self.progress_slot.configure(width=max(1,min(slot,width)))
+                except tk.TclError:pass
                 # A long status must never grow the pinned panel without a
                 # bound on Tk 9.0.4. Show at most two wrapped lines here; the
                 # full text remains in the status bar and the journal.
@@ -2281,6 +2333,11 @@ class Window:
         def fit_tools(event=None):
             width=self.fit_width(event,tools,'Журнал операций',26)
             if width<=20:return
+            for button,text in ((saved_button,labels[saved_button]),
+                                (copy_button,labels[copy_button]),
+                                (folder_button,labels[folder_button])):
+                button.configure(width=0)
+                if str(button.cget('text'))!=text:button.configure(text=text)
             def measured(button,text):
                 current=str(button.cget('text'))
                 current_width=max((font.measure(line)
@@ -2292,13 +2349,16 @@ class Window:
             folder_raw,folder_inset=measured(folder_button,labels[folder_button])
             if width>=saved_raw+copy_raw+folder_raw+12:
                 targets=[(0,0,1),(0,1,1),(0,2,1)]
-                budgets=(width,width,width)
+                budgets=(width,width,width);gaps=(6,6,0)
             elif width>=saved_raw+copy_raw+6:
                 targets=[(0,0,1),(0,1,1),(1,0,2)]
-                budgets=(max(60,width-copy_raw-6),width,width)
+                budgets=(max(60,width-copy_raw-6),width,width);gaps=(6,0,0)
+            elif max(saved_raw,copy_raw)+folder_raw+6<=width:
+                targets=[(0,0,1),(1,0,1),(1,1,1)]
+                budgets=(width,max(60,width-folder_raw-6),width);gaps=(0,6,0)
             else:
                 targets=[(0,0,1),(1,0,1),(2,0,1)]
-                budgets=(width,width,width)
+                budgets=(width,width,width);gaps=(0,0,0)
             for button,(budget,text,inset) in zip(
                     (saved_button,copy_button,folder_button),
                     zip(budgets,
@@ -2308,15 +2368,21 @@ class Window:
                 label=self.wrapped_label(text,budget,font,inset=inset)
                 if str(button.cget('text'))!=label:
                     button.configure(text=label)
-            for button,(row,column,columnspan) in zip(
-                    (saved_button,copy_button,folder_button),targets):
+            for button,(row,column,columnspan),gap in zip(
+                    (saved_button,copy_button,folder_button),targets,gaps):
                 info=button.grid_info()
                 current=(int(info.get('row',0)),int(info.get('column',0)),
                          int(info.get('columnspan',1)))
-                if current!=(row,column,columnspan):
+                padx=(0,gap) if gap else 0
+                raw_pad=info.get('padx',0)
+                if isinstance(raw_pad,(tuple,list)):
+                    current_pad=tuple(int(value) for value in raw_pad)
+                else:
+                    current_pad=(int(raw_pad),int(raw_pad))
+                want_pad=(0,gap) if gap else (0,0)
+                if current!=(row,column,columnspan) or current_pad!=want_pad:
                     button.grid_configure(row=row,column=column,columnspan=columnspan,
-                                          sticky='w',
-                                          padx=(0,6) if (row==0 and column<2) else 0,
+                                          sticky='w',padx=padx,
                                           pady=0 if row==0 else (4,0))
             self._sync_page_scroll()
         tools.bind('<Configure>',fit_tools,add='+');self._on_viewport(fit_tools)
@@ -2388,9 +2454,10 @@ class Window:
         plus.configure(width=2);plus.pack(side='left',padx=5)
         self.font_spin=ttk.Spinbox(font_row,from_=8,to=self.max_font,textvariable=self.font_size,width=4)
         self.font_spin.pack(side='left',before=plus)
-        preview_title=ttk.Label(f,text='Предварительный просмотр',style='Muted.TLabel')
-        self._adaptive_wrap(preview_title,f,source=self.host_canvas)
-        preview_title.pack(anchor='w',pady=(18,4))
+        self.preview_title=ttk.Label(f,text='Предварительный просмотр',style='Muted.TLabel')
+        self._adaptive_wrap(self.preview_title,f,source=self.host_canvas)
+        self.preview_title.pack(anchor='w',pady=(18,4))
+        self._settings_preview_hidden=False
         from tkinter import font as tkfont
         family=nametofont('TkDefaultFont',root=self.root).actual('family'); size=self.font_size.get()
         self._preview_font_owner=tkfont.Font(root=self.root,family=family,size=size)
@@ -2408,6 +2475,25 @@ class Window:
             if str(apply_button.cget('text'))!=text:
                 apply_button.configure(text=text)
         self._on_viewport(fit_apply);fit_apply()
+        def fit_settings_height(event=None):
+            canvas=self.page_canvases['Настройки']
+            height=canvas.winfo_height()
+            if height<=20:return
+            title_h=self.preview_title.winfo_reqheight()
+            preview_h=self.font_preview.winfo_reqheight()
+            cost=18+4+title_h+8+preview_h
+            visible=bool(self.preview_title.winfo_manager())
+            if visible and f.winfo_reqheight()>height:
+                self.preview_title.pack_forget();self.font_preview.pack_forget()
+                self._settings_preview_hidden=True
+            elif not visible and f.winfo_reqheight()+cost<=height:
+                self.preview_title.pack(anchor='w',pady=(18,4))
+                self.font_preview.pack(anchor='w',pady=(0,8))
+                self._settings_preview_hidden=False
+        canvas=self.page_canvases['Настройки']
+        canvas.bind('<Configure>',fit_settings_height,add='+')
+        self._on_viewport(fit_settings_height)
+        fit_settings_height()
     def update_font_preview(self,*_):
         try:n=int(self.font_size.get())
         except (ValueError,tk.TclError):return
