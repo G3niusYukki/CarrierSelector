@@ -111,6 +111,9 @@ class PackageGeometryTests(unittest.TestCase):
     def test_catalog_headings_align_and_are_marked_by_bold_font(self):
         a=self.app
         for theme in ('dark','light'):
+            # Hidden page shells are unmounted; reactivate the catalog before
+            # checking its rule for this theme.
+            a.show_page('Пакеты')
             a.theme.set(theme);a.configure_style();self.settle()
             for col in a.tree['displaycolumns']:
                 self.assertEqual(str(a.tree.heading(col,'anchor')),'w',col)
