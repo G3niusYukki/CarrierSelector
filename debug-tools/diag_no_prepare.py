@@ -1,4 +1,7 @@
 """Compare font/theme changes with and without page preparation (temporary)."""
+import pathlib, sys
+DEBUG_TOOLS_ROOT=pathlib.Path(__file__).resolve().parents[1]
+if str(DEBUG_TOOLS_ROOT) not in sys.path:sys.path.insert(0,str(DEBUG_TOOLS_ROOT))
 import collections
 import json
 import time

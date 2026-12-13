@@ -1,4 +1,7 @@
 """Temporary timing probe for platform layout diagnostics."""
+import pathlib, sys
+DEBUG_TOOLS_ROOT=pathlib.Path(__file__).resolve().parents[1]
+if str(DEBUG_TOOLS_ROOT) not in sys.path:sys.path.insert(0,str(DEBUG_TOOLS_ROOT))
 import time
 import tkinter as tk
 from gui_app import RoundedPanel, Window
@@ -99,6 +102,47 @@ def main():
     print('configure18_ms', ms(start), flush=True)
     pump('font18', 5)
     print('font18_draws', draw_stats, flush=True)
+
+    for page,label in (('Настройки','settings18'),('Журнал операций','journal18'),
+                       ('Загрузка пакетов','download18')):
+        app.show_page(page); pump(label,3)
+        canvas=app.host_canvas; host=app.page_host
+        print(label+'_state','canvas',canvas.winfo_width(),canvas.winfo_height(),
+              'page_req',host.winfo_reqwidth(),host.winfo_reqheight(),
+              'item_h',canvas.itemcget(app.page_host_window,'height'),
+              'hscroll',app.host_hscroll.winfo_ismapped(),
+              'fit',app._fit_signature.get(page),
+              'applied',app._layout_applied.get(page),flush=True)
+        panel=host.winfo_children()[0] if host.winfo_children() else None
+        if panel is not None:
+            for child in panel.winfo_children():
+                try:info=child.pack_info()
+                except Exception:info={}
+                print(' child',child.winfo_class(),'y',child.winfo_y(),
+                      'h',child.winfo_height(),'req',child.winfo_reqwidth(),
+                      child.winfo_reqheight(),'pack',{k:info.get(k) for k in ('side','fill','expand','pady')},flush=True)
+        if page=='Настройки':
+            for i,b in enumerate(getattr(app,'theme_buttons',{}).values()):
+                print(' theme',i,'req',b.winfo_reqwidth(),'grid',{k:b.grid_info().get(k) for k in ('row','column','columnspan')},flush=True)
+            for name in ('font_row','font_preview','theme_row'):
+                w=getattr(app,name,None)
+                if w is not None:print(' named',name,'req',w.winfo_reqwidth(),w.winfo_reqheight(),flush=True)
+        if page=='Журнал операций':
+            tools=app.log_folder_button.master
+            print(' tools_req',tools.winfo_reqwidth(),tools.winfo_reqheight(),'height',tools.winfo_height(),flush=True)
+            for b in tools.grid_slaves():
+                print('  button',repr(str(b.cget('text'))[:28]),'req',b.winfo_reqwidth(),b.winfo_reqheight(),
+                      'grid',{k:b.grid_info().get(k) for k in ('row','column','columnspan')},flush=True)
+            print(' log_text_h',app.log_text.winfo_height(),flush=True)
+        if page=='Загрузка пакетов':
+            footer=app.page_footer_frames[page]
+            print(' footer_req',footer.winfo_reqwidth(),footer.winfo_reqheight(),'height',footer.winfo_height(),flush=True)
+            for child in footer.winfo_children():
+                print('  footer_child',child.winfo_class(),child.winfo_reqwidth(),child.winfo_reqheight(),
+                      child.winfo_height(),flush=True)
+            for b in (app.download_button,app.cancel_button,app.progress_slot):
+                print('  ctl',repr(str(b)),'req',b.winfo_reqwidth(),b.winfo_reqheight(),
+                      'grid',{k:b.grid_info().get(k) for k in ('row','column','columnspan')},flush=True)
 
     app._fit_signature.clear()
     start = time.perf_counter()
