@@ -66,7 +66,7 @@ def run_build(call, workdir, tcl_dir):
         'echo VCVARS_EXIT=0',
         f'cd /d "{workdir}"',
         'if errorlevel 1 goto fail',
-        f'nmake /nologo /f makefile.vc MACHINE=AMD64 OPTS=noembed '
+        f'nmake /nologo /f makefile.vc OPTS=noembed '
         f'"INSTALLDIR={PREFIX}" "TCLDIR={tcl_dir}" release install',
         'if errorlevel 1 goto fail',
         'exit /b 0',
