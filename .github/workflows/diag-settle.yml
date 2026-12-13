@@ -1,6 +1,8 @@
 name: Targeted GUI diagnostics
 
 on:
+  push:
+    branches: [debug/**]
   workflow_dispatch:
     inputs:
       target_ref:
@@ -19,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: ${{ inputs.target_ref }}
+          ref: ${{ inputs.target_ref || github.ref }}
       - name: Install the pinned runtime
         id: runtime
         uses: ./.github/actions/runtime
@@ -51,7 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: ${{ inputs.target_ref }}
+          ref: ${{ inputs.target_ref || github.ref }}
       - name: Install the pinned runtime
         id: runtime
         uses: ./.github/actions/runtime
@@ -83,7 +85,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: ${{ inputs.target_ref }}
+          ref: ${{ inputs.target_ref || github.ref }}
       - name: Keep frozen bytes
         shell: pwsh
         run: git config --global core.autocrlf false
