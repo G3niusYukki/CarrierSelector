@@ -15,9 +15,9 @@ permissions:
 
 jobs:
   macos-arm:
-    name: Adaptive diagnostics macOS-Apple-Silicon
+    name: Layout comparison macOS-Apple-Silicon
     runs-on: macos-15
-    timeout-minutes: 120
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -44,7 +44,7 @@ jobs:
           set -euo pipefail
           CS_PYTHON="$PY" CS_TCLTK_PREFIX="$TCLTK" \
             bash tools/run_macos_tk905.sh -u diag_env.py
-      - name: Profile layout handlers
+      - name: Compare layout transactions
         shell: bash
         env:
           PY: ${{ steps.runtime.outputs.python }}
@@ -52,33 +52,13 @@ jobs:
         run: |
           set +e
           CS_PYTHON="$PY" CS_TCLTK_PREFIX="$TCLTK" \
-            bash tools/run_macos_tk905.sh -u diag_profile.py
-          echo PROFILE_EXIT=$?
-      - name: Probe layout timings
-        shell: bash
-        env:
-          PY: ${{ steps.runtime.outputs.python }}
-          TCLTK: ${{ steps.runtime.outputs['tcltk-prefix'] }}
-        run: |
-          set +e
-          CS_PYTHON="$PY" CS_TCLTK_PREFIX="$TCLTK" \
-            bash tools/run_macos_tk905.sh -u diag_probe.py
-          echo PROBE_EXIT=$?
-      - name: Run adaptive layout tests
-        shell: bash
-        env:
-          PY: ${{ steps.runtime.outputs.python }}
-          TCLTK: ${{ steps.runtime.outputs['tcltk-prefix'] }}
-        run: |
-          set +e
-          CS_PYTHON="$PY" CS_TCLTK_PREFIX="$TCLTK" \
-            bash tools/run_macos_tk905.sh -m unittest -v test_gui_adaptive_layout
-          echo TESTS_EXIT=$?
+            bash tools/run_macos_tk905.sh -u diag_no_prepare.py
+          echo COMPARE_EXIT=$?
 
   macos-intel:
-    name: Adaptive diagnostics macOS-Intel
+    name: Layout comparison macOS-Intel
     runs-on: macos-15-intel
-    timeout-minutes: 120
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -105,7 +85,7 @@ jobs:
           set -euo pipefail
           CS_PYTHON="$PY" CS_TCLTK_PREFIX="$TCLTK" \
             bash tools/run_macos_tk905.sh -u diag_env.py
-      - name: Profile layout handlers
+      - name: Compare layout transactions
         shell: bash
         env:
           PY: ${{ steps.runtime.outputs.python }}
@@ -113,73 +93,5 @@ jobs:
         run: |
           set +e
           CS_PYTHON="$PY" CS_TCLTK_PREFIX="$TCLTK" \
-            bash tools/run_macos_tk905.sh -u diag_profile.py
-          echo PROFILE_EXIT=$?
-      - name: Probe layout timings
-        shell: bash
-        env:
-          PY: ${{ steps.runtime.outputs.python }}
-          TCLTK: ${{ steps.runtime.outputs['tcltk-prefix'] }}
-        run: |
-          set +e
-          CS_PYTHON="$PY" CS_TCLTK_PREFIX="$TCLTK" \
-            bash tools/run_macos_tk905.sh -u diag_probe.py
-          echo PROBE_EXIT=$?
-      - name: Run adaptive layout tests
-        shell: bash
-        env:
-          PY: ${{ steps.runtime.outputs.python }}
-          TCLTK: ${{ steps.runtime.outputs['tcltk-prefix'] }}
-        run: |
-          set +e
-          CS_PYTHON="$PY" CS_TCLTK_PREFIX="$TCLTK" \
-            bash tools/run_macos_tk905.sh -m unittest -v test_gui_adaptive_layout
-          echo TESTS_EXIT=$?
-
-  windows:
-    name: Adaptive diagnostics Windows-x64
-    runs-on: windows-2022
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          ref: ${{ inputs.target_ref || github.ref }}
-      - name: Keep frozen bytes
-        shell: pwsh
-        run: git config --global core.autocrlf false
-      - name: Install the pinned runtime
-        id: runtime
-        uses: ./.github/actions/runtime
-        with:
-          runtime-key: windows-x64
-          build-tcltk: "false"
-      - name: Install dependencies
-        shell: bash
-        env:
-          PY: ${{ steps.runtime.outputs.python }}
-        run: |
-          set -euo pipefail
-          "$PY" -m pip install --disable-pip-version-check -r requirements-build.txt
-      - name: Verify the diagnostic runtime
-        shell: bash
-        env:
-          PY: ${{ steps.runtime.outputs.python }}
-        run: |
-          set -euo pipefail
-          "$PY" -u diag_env.py
-      - name: Probe layout state
-        shell: bash
-        env:
-          PY: ${{ steps.runtime.outputs.python }}
-        run: |
-          set +e
-          "$PY" -u diag_probe.py
-          echo PROBE_EXIT=$?
-      - name: Run adaptive layout tests
-        shell: bash
-        env:
-          PY: ${{ steps.runtime.outputs.python }}
-        run: |
-          set +e
-          "$PY" -m unittest -v test_gui_adaptive_layout
-          echo TESTS_EXIT=$?
+            bash tools/run_macos_tk905.sh -u diag_no_prepare.py
+          echo COMPARE_EXIT=$?
