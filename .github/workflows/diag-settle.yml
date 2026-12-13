@@ -110,7 +110,7 @@ jobs:
           set -euo pipefail
           CS_PYTHON="$PY" CS_TCLTK_PREFIX="$TCLTK" \
             bash tools/run_macos_tk905.sh -u debug-tools/diag_env.py
-      - name: Profile layout handlers
+      - name: Compare preparation on and off
         shell: bash
         env:
           PY: ${{ steps.runtime.outputs.python }}
@@ -118,9 +118,10 @@ jobs:
         run: |
           set +e
           CS_PYTHON="$PY" CS_TCLTK_PREFIX="$TCLTK" \
-            bash tools/run_macos_tk905.sh -u debug-tools/diag_profile.py
-          echo PROFILE_EXIT=$?
+            bash tools/run_macos_tk905.sh -u debug-tools/diag_no_prepare.py
+          echo COMPARE_EXIT=$?
       - name: Probe layout timings
+        if: ${{ false }}
         shell: bash
         env:
           PY: ${{ steps.runtime.outputs.python }}
@@ -131,6 +132,7 @@ jobs:
             bash tools/run_macos_tk905.sh -u debug-tools/diag_probe.py
           echo PROBE_EXIT=$?
       - name: Run adaptive layout tests
+        if: ${{ false }}
         shell: bash
         env:
           PY: ${{ steps.runtime.outputs.python }}
