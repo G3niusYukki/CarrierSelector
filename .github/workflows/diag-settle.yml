@@ -78,7 +78,6 @@ jobs:
           echo TESTS_EXIT=$?
 
   macos-intel:
-    if: ${{ false }}
     name: Adaptive diagnostics macOS-Intel
     runs-on: macos-15-intel
     timeout-minutes: 120

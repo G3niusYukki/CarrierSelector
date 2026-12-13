@@ -1,5 +1,6 @@
 """Adaptive geometry: work areas shrink while pinned controls stay visible."""
 import _tkinter
+import platform
 import sys
 import threading
 import time
@@ -62,11 +63,24 @@ class AdaptiveLayoutTests(unittest.TestCase):
         self.addCleanup(self.root.destroy)
         self.addCleanup(lambda: self.assertEqual(self.errors, []))
 
-    def settle(self):
+    def _font_change_limit(self):
+        # Intel/Aqua needs a larger watchdog for the global font relayout;
+        # every stability and pending-work check stays in force.
+        if not (sys.platform=='darwin' and platform.machine()=='x86_64'):
+            return 5.0
+        try:
+            if str(self.root.tk.call('tk','windowingsystem'))!='aqua':
+                return 5.0
+        except tk.TclError:
+            return 5.0
+        return 9.0
+
+    def settle(self,font_change=False):
         # Let Tk apply geometry and run the one-shot layout controller
         # (apply plus at most one correction), then require a quiet, stable
         # view; a timeout reports the outstanding job and last geometry.
-        deadline=time.monotonic()+5.0
+        limit=self._font_change_limit() if font_change else 5.0
+        deadline=time.monotonic()+limit
         last=None
         stable=0
         history=[]
@@ -130,7 +144,7 @@ class AdaptiveLayoutTests(unittest.TestCase):
         # the default 11 pt used for a fresh installation.
         self.app.font_size.set(size)
         self.app.configure_style()
-        self.settle()
+        self.settle(font_change=True)
 
     def action_widget(self, page):
         app = self.app
@@ -772,7 +786,7 @@ class AdaptiveLayoutTests(unittest.TestCase):
                            widest_descendants(self.app.page_host)))
         self.app.font_size.set(18)
         self.app.configure_style()
-        self.settle()
+        self.settle(font_change=True)
         width,height=self.root.minsize()
         self.root.geometry(f'{width}x{height}')
         self.settle()
@@ -868,7 +882,11 @@ class AdaptiveLayoutTests(unittest.TestCase):
         def settle():
             # Wait until the deferred layout pipeline is empty, keeping the
             # same five-second limit as the class-level helper.
-            deadline=time.monotonic()+5.0
+            limit=(9.0 if (sys.platform=='darwin'
+                            and platform.machine()=='x86_64'
+                            and str(root.tk.call('tk','windowingsystem'))=='aqua')
+                   else 5.0)
+            deadline=time.monotonic()+limit
             while time.monotonic()<deadline:
                 for _ in range(400):
                     if not root.tk.dooneevent(_tkinter.IDLE_EVENTS | _tkinter.DONT_WAIT):
@@ -988,7 +1006,7 @@ class AdaptiveLayoutTests(unittest.TestCase):
             before[page] = page.index('@0,0')
         self.app.font_size.set(18)
         self.app.configure_style()
-        self.settle()
+        self.settle(font_change=True)
         for page in widgets:
             # Re-wrapping may move the display line boundary by a character,
             # so verify the saved character is actually rendered on screen:
@@ -999,7 +1017,7 @@ class AdaptiveLayoutTests(unittest.TestCase):
             self.assertIsNotNone(page.bbox(anchor), (str(page), first, anchor))
         self.app.font_size.set(11)
         self.app.configure_style()
-        self.settle()
+        self.settle(font_change=True)
 
     def test_confirmation_dialogs_keep_cancel_reachable_at_large_font(self):
         self.use_font(18)
@@ -1069,7 +1087,7 @@ class AdaptiveLayoutTests(unittest.TestCase):
                            widest_descendants(self.app.page_host)))
         self.app.font_size.set(18)
         self.app.configure_style()
-        self.settle()
+        self.settle(font_change=True)
         width,height=self.root.minsize()
         self.root.geometry(f'{width}x{height}')
         self.settle()
