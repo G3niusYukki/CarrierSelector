@@ -1,4 +1,4 @@
-CarrierSelector 7.0.0 — Windows x64
+CarrierSelector 7.0.1 — Windows x64
 ===================================
 
 Запуск

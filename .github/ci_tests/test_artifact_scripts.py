@@ -78,7 +78,7 @@ class AcceptanceScanTests(unittest.TestCase):
         self.assertEqual(statuses, ["FAIL"])
 
     def test_clean_tree_has_no_findings(self):
-        (self.root / "README.txt").write_text("CarrierSelector 7.0.0")
+        (self.root / "README.txt").write_text(f"CarrierSelector {VERSION}")
         report = accept_artifact.Report("Linux-x64")
         accept_artifact.scan_texts(self.root, report)
         self.assertEqual(report.rows[0]["status"], "PASS")
@@ -138,7 +138,7 @@ class PackagingLayoutTests(unittest.TestCase):
             info = archive.getinfo("CarrierSelector/CarrierSelector")
         self.assertIn("CarrierSelector/README.txt", names)
         self.assertIn("CarrierSelector/_internal/libtcl9.0.so", names)
-        self.assertFalse(any("7.0.0" in name for name in names))
+        self.assertFalse(any(VERSION in name for name in names))
         self.assertTrue((info.external_attr >> 16) & 0o111)
 
     def test_windows_zip_uses_the_same_constant_folder(self):
@@ -152,7 +152,7 @@ class PackagingLayoutTests(unittest.TestCase):
             names = set(archive.namelist())
         self.assertIn("CarrierSelector/CarrierSelector.exe", names)
         self.assertIn("CarrierSelector/README.txt", names)
-        self.assertFalse(any("7.0.0" in name for name in names))
+        self.assertFalse(any(VERSION in name for name in names))
 
     def test_dmg_branding_assets_survive_a_clean_checkout(self):
         assets = ROOT / ".github" / "dmg"

@@ -1,4 +1,4 @@
-CarrierSelector 7.0.0 — Linux x64
+CarrierSelector 7.0.1 — Linux x64
 =================================
 
 Запуск

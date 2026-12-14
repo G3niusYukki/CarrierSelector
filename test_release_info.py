@@ -10,20 +10,20 @@ from release_info import (APP_VERSION, GUI_VERSION_LABEL, WINDOW_TITLE,
 
 class ReleaseIdentityTests(unittest.TestCase):
     def test_final_release_identity(self):
-        self.assertEqual(APP_VERSION, "7.0.0")
-        self.assertEqual(GUI_VERSION_LABEL, "7.0.0")
-        self.assertEqual(WINDOW_TITLE, "CarrierSelector 7.0.0")
-        self.assertEqual(MANIFEST_NAME, "CarrierSelector-7.0.0-SHA256.txt")
-        self.assertEqual(PROVENANCE_NAME, "CarrierSelector-7.0.0-PROVENANCE.json")
+        self.assertEqual(APP_VERSION, "7.0.1")
+        self.assertEqual(GUI_VERSION_LABEL, "7.0.1")
+        self.assertEqual(WINDOW_TITLE, "CarrierSelector 7.0.1")
+        self.assertEqual(MANIFEST_NAME, "CarrierSelector-7.0.1-SHA256.txt")
+        self.assertEqual(PROVENANCE_NAME, "CarrierSelector-7.0.1-PROVENANCE.json")
         self.assertEqual(archive_name("Darwin", "arm64"),
-                         "CarrierSelector-7.0.0-Darwin-arm64.zip")
+                         "CarrierSelector-7.0.1-Darwin-arm64.zip")
 
     def test_old_manifest_does_not_authorize_the_final_release(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "RC5-SHA256.txt").write_text("old manifest")
             with patch.object(build_native, "ROOT", root):
-                with self.assertRaisesRegex(RuntimeError, "7.0.0 source manifest missing"):
+                with self.assertRaisesRegex(RuntimeError, "7.0.1 source manifest missing"):
                     build_native.verify_candidate_sources()
 
     def test_gui_labels_and_title(self):

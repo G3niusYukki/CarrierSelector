@@ -250,7 +250,7 @@ class BuildGateTests(unittest.TestCase):
                 b'<key>CFBundleShortVersionString</key><string>0.0.0</string>'
                 b'</dict></plist>')
             build_native.stamp_bundle_version(bundle)
-            self.assertIn(b"<string>7.0.0</string>", (bundle / "Contents" / "Info.plist").read_bytes())
+            self.assertIn(b"<string>7.0.1</string>", (bundle / "Contents" / "Info.plist").read_bytes())
 
     def test_minos_parser(self):
         self.assertEqual(build_native.minos_tuple("minos 27.2 sdk 27.2"), (27, 2, 0))
@@ -261,13 +261,16 @@ class BuildGateTests(unittest.TestCase):
         from release_info import PROVENANCE_NAME
         root = Path(__file__).resolve().parent
         provenance = json.loads((root / PROVENANCE_NAME).read_text())
-        parent = root / "RC5-SHA256.txt"
-        # The final provenance links the 7.0.0 tree to the audited RC5 snapshot.
+        parent = root / provenance["parent_manifest"]
+        parent_provenance = root / provenance["parent_provenance"]
+        # The provenance links the 7.0.1 tree to the released 7.0.0 snapshot.
         self.assertEqual(hashlib.sha256(parent.read_bytes()).hexdigest(),
                          provenance["parent_manifest_sha256"])
+        self.assertEqual(hashlib.sha256(parent_provenance.read_bytes()).hexdigest(),
+                         provenance["parent_provenance_sha256"])
         changed = provenance["changed_files"]
         self.assertIn("release_info.py", changed)
-        self.assertIn("gui_polish.py", changed)
+        self.assertIn("gui_backend.py", changed)
         for path, row in changed.items():
             if path == PROVENANCE_NAME:
                 # A file cannot record its own current digest; the manifest
