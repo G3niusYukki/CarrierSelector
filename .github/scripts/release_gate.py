@@ -3,20 +3,22 @@
 
 A tag must not rebuild what the release branch already built and accepted:
 the five user files come from the successful CI run for the same SHA, and the
-stress evidence comes from the successful stress run for the same SHA. The
-script fails unless every required job finished successfully and every
-required artifact is present, so a skipped or cancelled check cannot pass as
-evidence.
+stress evidence comes from the successful stress run for the same SHA unless
+the plan records an explicit owner-approved stress_exemption. The script fails
+unless every required job finished successfully and every required artifact is
+present, so a skipped or cancelled check cannot pass as evidence.
 """
 from __future__ import annotations
 
 import argparse
 import ast
 import base64
+from datetime import date
 import hashlib
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import zipfile
@@ -240,6 +242,45 @@ def load_plan(path: Path) -> dict:
         if key not in plan:
             fail(f"plan is missing {key}")
     return plan
+
+
+def validate_stress_exemption(plan: dict) -> dict | None:
+    """Validate an explicit, owner-approved waiver of the stress run."""
+    exemption = plan.get("stress_exemption")
+    if exemption is None:
+        return None
+    if not isinstance(exemption, dict):
+        fail("stress_exemption must be an object")
+    if exemption.get("approved_by") != "owner":
+        fail("stress_exemption must be approved by the owner")
+    approval_date = exemption.get("approval_date")
+    if (not isinstance(approval_date, str)
+            or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", approval_date)):
+        fail("stress_exemption approval_date must be YYYY-MM-DD")
+    try:
+        date.fromisoformat(approval_date)
+    except ValueError:
+        fail("stress_exemption approval_date is not a calendar date")
+    reason = exemption.get("reason")
+    if not isinstance(reason, str) or not reason.strip():
+        fail("stress_exemption reason must be a non-empty string")
+    evidence = exemption.get("compensating_evidence")
+    if (not isinstance(evidence, list) or len(evidence) < 3
+            or not all(isinstance(item, str) and item.strip() for item in evidence)
+            or len({item.strip() for item in evidence}) < 3):
+        fail("stress_exemption needs at least three distinct compensating evidence entries")
+    return exemption
+
+
+def resolve_stress(plan: dict, entries: dict[str, dict]) -> tuple[dict | None, dict | None]:
+    """Return the pinned stress run or the validated owner exemption, never both."""
+    stress_entry = entries.get("stress")
+    exemption = validate_stress_exemption(plan)
+    if stress_entry is None and exemption is None:
+        fail("plan has no stress run and no documented stress_exemption")
+    if stress_entry is not None and exemption is not None:
+        fail("plan cannot pin both a stress run and a stress_exemption")
+    return stress_entry, exemption
 
 
 def measurement_fingerprint(source: str) -> str:
@@ -503,10 +544,11 @@ def run_plan(client: "Client", repo: str, plan_path: Path, policy_sha: str,
                      "conclusion": run.get("conclusion"), "html_url": run["html_url"],
                      "jobs": len(jobs)})
 
-    ci_entry = entries["ci"]
-    stress_entry = entries["stress"]
+    ci_entry = entries.get("ci")
+    if ci_entry is None:
+        fail("plan has no CI run entry")
+    stress_entry, exemption = resolve_stress(plan, entries)
     ci_run_id = ci_entry["run_id"]
-    stress_run_id = stress_entry["run_id"]
     product_sha = plan["product_sha"]
     collected: dict[str, Path] = {}
     for label, name in ARTIFACT_NAMES.items():
@@ -536,13 +578,18 @@ def run_plan(client: "Client", repo: str, plan_path: Path, policy_sha: str,
         (out / path.name).write_bytes(path.read_bytes())
 
     stress_evidence: dict[str, Path] = {}
-    for label in LABELS:
-        name = f"stress-{label}"
-        item = stress_entry["artifacts"][name]
-        _, folder = checked_download(client, repo, item["id"], name, work, name,
-                                     stress_run_id, product_sha, windows["stress"])
-        stress_evidence[label] = folder
-    verify_stress(stress_evidence)
+    if stress_entry is not None:
+        stress_run_id = stress_entry["run_id"]
+        for label in LABELS:
+            name = f"stress-{label}"
+            item = stress_entry["artifacts"][name]
+            _, folder = checked_download(client, repo, item["id"], name, work, name,
+                                         stress_run_id, product_sha, windows["stress"])
+            stress_evidence[label] = folder
+        verify_stress(stress_evidence)
+    else:
+        print(f"stress_exemption approved by {exemption['approved_by']} "
+              f"on {exemption['approval_date']}: {exemption['reason']}")
     source_item = ci_entry["artifacts"]["CarrierSelector-source"]
     _, source_folder = checked_download(client, repo, source_item["id"],
                                         "CarrierSelector-source", work, "source",
@@ -589,6 +636,7 @@ def run_plan(client: "Client", repo: str, plan_path: Path, policy_sha: str,
         "assets": sorted(ARTIFACT_NAMES.values()),
         "source_archive": sources[0].name,
         "responsiveness_status": statuses,
+        "stress_exemption": exemption,
     }
     (evidence / "gate.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=2))

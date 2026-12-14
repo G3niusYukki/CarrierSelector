@@ -187,6 +187,67 @@ class PlanTests(unittest.TestCase):
             release_gate.load_plan(plan)
 
 
+class StressExemptionTests(unittest.TestCase):
+    def exemption(self) -> dict:
+        return {
+            "approved_by": "owner",
+            "approval_date": "2026-12-14",
+            "reason": "Owner approved the 7.0.1 release without stress tests.",
+            "compensating_evidence": [
+                "four-platform build and acceptance from CI",
+                "unit and integration tests including update and rollback",
+                "independent Codex review",
+            ],
+        }
+
+    def test_no_exemption_returns_none(self):
+        self.assertIsNone(release_gate.validate_stress_exemption({}))
+
+    def test_valid_exemption_is_accepted(self):
+        exemption = self.exemption()
+        self.assertEqual(
+            release_gate.validate_stress_exemption({"stress_exemption": exemption}),
+            exemption)
+
+    def test_incomplete_or_unapproved_exemptions_are_rejected(self):
+        cases = ["not-an-object", {}, {"approved_by": "owner"}]
+        for key in ("approved_by", "approval_date", "reason", "compensating_evidence"):
+            broken = self.exemption()
+            broken.pop(key)
+            cases.append(broken)
+        for patch in ({"approved_by": "contributor"}, {"approved_by": True},
+                      {"approval_date": ""}, {"approval_date": True},
+                      {"approval_date": "14.12.2026"},
+                      {"approval_date": "2026-13-40"},
+                      {"reason": "  "}, {"reason": 123},
+                      {"compensating_evidence": []},
+                      {"compensating_evidence": "ci"},
+                      {"compensating_evidence": ["one", "two"]},
+                      {"compensating_evidence": ["same", "same", "same"]},
+                      {"compensating_evidence": ["one", "two", " "] }):
+            broken = self.exemption()
+            broken.update(patch)
+            cases.append(broken)
+        for exemption in cases:
+            with self.subTest(exemption=exemption):
+                with self.assertRaises(SystemExit):
+                    release_gate.validate_stress_exemption({"stress_exemption": exemption})
+
+    def test_stress_source_is_either_a_run_or_an_exemption(self):
+        entry = {"role": "stress", "run_id": 1}
+        with self.assertRaises(SystemExit):
+            release_gate.resolve_stress({}, {})
+        with self.assertRaises(SystemExit):
+            release_gate.resolve_stress({"stress_exemption": self.exemption()},
+                                        {"stress": entry})
+        self.assertEqual(release_gate.resolve_stress({}, {"stress": entry}),
+                         (entry, None))
+        exemption = self.exemption()
+        self.assertEqual(
+            release_gate.resolve_stress({"stress_exemption": exemption}, {}),
+            (None, exemption))
+
+
 class DownloadRedirectTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()

@@ -1,14 +1,13 @@
-# Re-evaluate the pinned 7.0.0 evidence under the revised responsiveness policy.
+# Re-evaluate the pinned 7.0.1 evidence under the responsiveness policy.
 #
 # This workflow never builds or packages the product and never runs stress.
-# It measures the Intel event loop once (the stored Intel heartbeat exceeds the
-# fatal budget), re-evaluates every pinned report, and runs the release gate in
-# verification mode. Tagging and publication remain manual owner actions.
+# It runs the infrastructure tests and the release gate in plan mode.
+# Tagging and publication remain manual owner actions.
 name: Responsiveness policy
 
 on:
   push:
-    branches: [policy/responsiveness-7.0.0]
+    branches: [policy/responsiveness-7.0.0, policy/7.0.1]
   workflow_dispatch:
 
 permissions:
@@ -69,7 +68,7 @@ jobs:
           set -euo pipefail
           python .github/scripts/release_gate.py \
             --repo "${GITHUB_REPOSITORY}" --sha "${GITHUB_SHA}" \
-            --plan .github/release-plans/7.0.0.json \
+            --plan .github/release-plans/7.0.1.json \
             --out artifacts --evidence gate-evidence
       - name: Keep the gate evidence
         if: always()
