@@ -209,6 +209,55 @@ class SuccessfulUpdateTests(unittest.TestCase):
             self.assertIsNotNone(recovery, "confirmed update must promote the pre-update recovery")
             self.assertEqual(recovery["version"], "72.0")
 
+    def test_update_from_fresh_state_records_the_original_baseline(self):
+        old = ROOT / "tests" / "fixtures" / "update_pair" / "old.bundle"
+        new = ROOT / "tests" / "fixtures" / "update_pair" / "new.bundle"
+        if not old.is_dir() or not new.is_dir():
+            self.fail("signed UPDATE pair fixtures are missing")
+        with tempfile.TemporaryDirectory() as temp, \
+                VirtualIPhoneBench(product=DEVICE, hardware=BOARD, ios=IOS, build=BUILD) as bench:
+            root = Path(temp)
+            self.local_release(root, "27.2", "24B100", "72.0", old)
+            self.local_release(root, IOS, BUILD, "73.0", new)
+            bench.phone.sims = [Sim("kOne", "262010000000001", "8949010000000000011",
+                                    "262", "01", ATT, "72.0", user_active=True)]
+            env = {
+                "CARRIER_CDN_DISABLE": "0", "CARRIER_CDN_OFFLINE": "1",
+                "CARRIER_CDN_INDEX_ROOT": str(root / "indexes"),
+                "CARRIER_CDN_BUNDLE_ROOT": str(root / "bundles"),
+                "CARRIER_CDN_CACHE_ROOT": str(root / "cache"),
+                "CARRIER_CDN_METADATA_ROOT": str(root / "metadata"),
+            }
+            with mock.patch.dict(os.environ, env), \
+                    mock.patch.object(integration, "_PROVIDER", None), \
+                    mock.patch.object(integration, "_LAST_ERROR", None):
+                bench.refresh_view()
+                line = bench.engine.read()["lines"][0]
+                self.assertIsNone(carrier_app.load_baseline(line))
+                with bench.engine.callbacks(lambda text: None, lambda prompt, transcript: False):
+                    plan = bench.engine.update_binding_plan()
+                self.assertEqual(plan["blockers"], [], plan)
+                self.assertEqual(len(plan["updates"]), 1, plan)
+                self.assertEqual(plan["updates"][0]["profile"]["version"], "73.0")
+                code = bench.engine.update_binding_apply(plan)
+                self.assertEqual(code, 0)
+                baseline = carrier_app.load_baseline(bench.engine.read()["lines"][0])
+                bench.refresh_view()
+                with bench.engine.callbacks(lambda text: None, lambda prompt, transcript: False):
+                    rollback = bench.engine.rollback_binding_plan()
+                self.assertEqual(rollback["blockers"], [], rollback)
+                with bench.engine.callbacks(lambda text: None, lambda prompt, transcript: False):
+                    code = bench.engine.rollback_binding_apply(rollback)
+                self.assertEqual(code, 0)
+            # remember_baseline() raises the recorded original to the running
+            # iOS built-in version when that is newer (here 73.0 for 27.2.1).
+            self.assertEqual(baseline, {"bundle_identifier": ATT, "bundle_version": "73.0"})
+            recovery = carrier_app.load_recovery_bundle(bench.engine.read()["lines"][0])
+            self.assertIsNotNone(recovery, "pre-update recovery must be promoted")
+            self.assertEqual(recovery["version"], "72.0")
+            self.assertEqual(bench.phone.sims[0].version, "72.0")
+            self.assertEqual(bench.phone.sims[0].bundle, ATT)
+
     def _write_evidence(self, old, new, before, bench, plan):
         target = os.environ.get("CS_EVIDENCE")
         if not target:

@@ -232,6 +232,85 @@ class SignedUpdatePolicyTests(unittest.TestCase):
             self.engine.update_binding_apply(plan)
         c.execute_plan.assert_not_called()
 
+    def test_update_plan_does_not_require_saved_baseline(self):
+        self.c.load_baseline=Mock(return_value=None)
+        plan=self.plan()
+        self.assertEqual(plan['blockers'],[],plan)
+        self.assertEqual(len(plan['updates']),1,plan)
+
+    def test_update_apply_records_missing_baseline_before_planning(self):
+        plan=self.plan();c=self.c
+        c.load_baseline=Mock(return_value=None)
+        c.remember_baseline=Mock(return_value={'bundle_identifier':'com.apple.1and1_de','bundle_version':'72.0'})
+        c.load_binding=Mock(return_value=None)
+        c.build_plan=Mock(return_value=[])
+        c.execute_plan=Mock()
+        with self.assertRaisesRegex(c.BuildError,'Не удалось подготовить'):
+            self.engine.update_binding_apply(plan)
+        c.remember_baseline.assert_called_once()
+        record=c.remember_baseline.call_args.args[0]
+        self.assertEqual(record['bundle_identifier'],'com.apple.1and1_de')
+        self.assertEqual(record['bundle_version'],'72.0')
+        self.assertEqual(record['product'],'iPhone19,2')
+        self.assertEqual(record['hardware'],'V63AP')
+        self.assertEqual(record['version'],'27.2.1')
+        self.assertEqual(record['build'],'24B156')
+        self.assertEqual(record['udid'],'test-device')
+        self.assertEqual(c.remember_baseline.call_args.kwargs,
+                         {'allow_current':True,'allow_legacy_prompt':False})
+        c.execute_plan.assert_not_called()
+
+    def test_update_apply_reports_baseline_recording_exception(self):
+        plan=self.plan();c=self.c
+        c.load_baseline=Mock(return_value=None)
+        c.remember_baseline=Mock(side_effect=c.BuildError('диск недоступен'))
+        c.load_binding=Mock(return_value=None)
+        c.build_plan=Mock(return_value=[])
+        c.execute_plan=Mock()
+        with self.assertRaisesRegex(c.BuildError,'не удалось сохранить исходный профиль: диск недоступен'):
+            self.engine.update_binding_apply(plan)
+        c.build_plan.assert_not_called()
+        c.execute_plan.assert_not_called()
+
+    def test_update_apply_refuses_when_second_sim_baseline_fails(self):
+        self.c.o['lines'].append(dict(self.c.o['lines'][0],slot='kTwo',imsi='imsi2',iccid='iccid2'))
+        plan=self.plan();c=self.c
+        self.assertEqual(len(plan['updates']),2,plan)
+        c.load_baseline=Mock(return_value=None)
+        c.remember_baseline=Mock(side_effect=[
+            {'bundle_identifier':'com.apple.1and1_de','bundle_version':'72.0'},None])
+        c.load_binding=Mock(return_value=None)
+        c.build_plan=Mock(return_value=[])
+        c.execute_plan=Mock()
+        with self.assertRaisesRegex(c.BuildError,'не удалось сохранить исходный профиль'):
+            self.engine.update_binding_apply(plan)
+        self.assertEqual(c.remember_baseline.call_count,2)
+        c.build_plan.assert_not_called()
+        c.execute_plan.assert_not_called()
+
+    def test_update_apply_keeps_an_existing_baseline(self):
+        plan=self.plan();c=self.c
+        c.load_baseline=Mock(return_value={'bundle_identifier':'com.apple.1and1_de','bundle_version':'71.0'})
+        c.remember_baseline=Mock()
+        c.load_binding=Mock(return_value=None)
+        c.build_plan=Mock(return_value=[])
+        c.execute_plan=Mock()
+        with self.assertRaisesRegex(c.BuildError,'Не удалось подготовить'):
+            self.engine.update_binding_apply(plan)
+        c.remember_baseline.assert_not_called()
+
+    def test_update_apply_refuses_when_baseline_cannot_be_recorded(self):
+        plan=self.plan();c=self.c
+        c.load_baseline=Mock(return_value=None)
+        c.remember_baseline=Mock(return_value=None)
+        c.load_binding=Mock(return_value=None)
+        c.build_plan=Mock(return_value=[])
+        c.execute_plan=Mock()
+        with self.assertRaisesRegex(c.BuildError,'не удалось сохранить исходный профиль'):
+            self.engine.update_binding_apply(plan)
+        c.build_plan.assert_not_called()
+        c.execute_plan.assert_not_called()
+
     def test_missing_rollback_is_blocker_not_no_update(self):
         self.provider.find_update_source_bundle.side_effect=ValueError('old package not cached')
         plan=self.plan()

@@ -477,8 +477,9 @@ class Engine:
                         report(line, 'blocked', f'найден только старый пакет {cversion}'); continue
                     if c.version_tuple(cversion) == c.version_tuple(version):
                         report(line, 'unchanged', f'{name} {version}: номер версии актуален'); continue
-                    if c.load_baseline(line) is None:
-                        report(line, 'blocked', 'нет исходного baseline; откат невозможен'); continue
+                    # A fresh state has no saved original baseline yet; the
+                    # update records the active profile before it builds the
+                    # forward/recovery plan (update_binding_apply).
                     line_with_device = dict(line, product=overview['product'], hardware=overview['hardware'],
                                             version=overview['version'], build=overview['build'])
                     verified = []
@@ -577,6 +578,28 @@ class Engine:
                     raise c.BuildError('Существует незавершённая точка восстановления; обновление не начато')
                 chosen.append(current_line)
                 selected[slot] = profile
+            # A fresh state may have no saved original profile for this SIM.
+            # The current bundle is preserved as pending recovery below, so
+            # record the active profile as the original baseline now; an
+            # existing baseline is never replaced.
+            for line in chosen:
+                if c.load_baseline(line) is not None:
+                    continue
+                record = dict(line, product=now['product'], hardware=now['hardware'],
+                              version=now['version'], build=now['build'])
+                if now.get('udid'):
+                    record['udid'] = now['udid']
+                try:
+                    saved = c.remember_baseline(record, allow_current=True,
+                                                allow_legacy_prompt=False)
+                except Exception as exc:
+                    raise c.BuildError(
+                        f"{c.slot_label(line.get('slot'))}: не удалось сохранить исходный профиль: "
+                        f"{c.explain_error(exc)}; обновление не начато")
+                if saved is None:
+                    raise c.BuildError(
+                        f"{c.slot_label(line.get('slot'))}: не удалось сохранить исходный профиль; "
+                        "обновление не начато")
             # Every selected donor is explicit and already verified. Do not
             # re-resolve the historical native baseline from today's catalog.
             built = c.build_plan([], chosen, selected, allow_legacy_prompt=False,
