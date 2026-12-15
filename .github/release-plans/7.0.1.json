@@ -17,6 +17,7 @@
     ".github/scripts/release_gate.py",
     ".github/workflows/release.yml",
     ".github/workflows/responsiveness-policy.yml",
+    "README.md",
     "docs/PROJECT_CONTEXT.md",
     "release-notes/v7.0.1.md"
   ],
