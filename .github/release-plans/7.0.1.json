@@ -1,0 +1,272 @@
+{
+  "schema_version": 2,
+  "release": "7.0.1",
+  "repository_id": 1458920400,
+  "product_sha": "680f00ca60742c2f15f1f0c8ff52048e61ba542a",
+  "policy": {
+    "path": ".github/responsiveness.json",
+    "sha256": "fc121f89f46c34eb07d94b54c78c0774df74368cfc655c480002679e5a985a8d"
+  },
+  "evaluator": {
+    "path": ".github/scripts/reevaluate_responsiveness.py",
+    "sha256": "bb36c9190ea753b4bbda8e90f27e270a976fbdf71ada85e91339981b8b0631b3"
+  },
+  "allowed_changed_paths": [
+    ".github/ci_tests/test_release_gate.py",
+    ".github/release-plans/7.0.1.json",
+    ".github/scripts/release_gate.py",
+    ".github/workflows/release.yml",
+    ".github/workflows/responsiveness-policy.yml",
+    "docs/PROJECT_CONTEXT.md",
+    "release-notes/v7.0.1.md"
+  ],
+  "product_runs": [
+    {
+      "role": "ci",
+      "run_id": 49367481741,
+      "attempt": 4,
+      "workflow_path": ".github/workflows/ci.yml",
+      "head_sha": "680f00ca60742c2f15f1f0c8ff52048e61ba542a",
+      "expected_conclusion": "success",
+      "permitted_failures": [],
+      "required_jobs": [
+        {
+          "id": 152007799169,
+          "name": "Build and accept Linux-x64",
+          "conclusion": "success"
+        },
+        {
+          "id": 152007722900,
+          "name": "Build and accept Windows-x64",
+          "conclusion": "success"
+        },
+        {
+          "id": 152007821407,
+          "name": "Build and accept macOS-Apple-Silicon",
+          "conclusion": "success"
+        },
+        {
+          "id": 152007720820,
+          "name": "Build and accept macOS-Intel",
+          "conclusion": "success"
+        },
+        {
+          "id": 152007805195,
+          "name": "Coverage (Linux)",
+          "conclusion": "success"
+        },
+        {
+          "id": 152007806625,
+          "name": "Responsiveness (Linux-x64 watchdog)",
+          "conclusion": "success"
+        },
+        {
+          "id": 152007721348,
+          "name": "Responsiveness (Windows-x64 watchdog)",
+          "conclusion": "success"
+        },
+        {
+          "id": 152007791107,
+          "name": "Responsiveness (macOS-Apple-Silicon watchdog)",
+          "conclusion": "success"
+        },
+        {
+          "id": 152007718638,
+          "name": "Responsiveness (macOS-Intel watchdog)",
+          "conclusion": "success"
+        },
+        {
+          "id": 152007798055,
+          "name": "Source archive",
+          "conclusion": "success"
+        },
+        {
+          "id": 152007822820,
+          "name": "Source policy and CI self-tests",
+          "conclusion": "success"
+        }
+      ],
+      "artifacts": {
+        "CarrierSelector-macOS-Apple-Silicon": {
+          "id": 16807666863,
+          "sha256": "47a62dad7307480d45224620bb987ec210b8ce1de326054f896183b5968145e0"
+        },
+        "CarrierSelector-macOS-Intel": {
+          "id": 16799511908,
+          "sha256": "6d44c27981b80110001f302140f657230fa6a24378808e5f04f3bdfd31a64e51"
+        },
+        "CarrierSelector-Windows-x64": {
+          "id": 16796264748,
+          "sha256": "7fbae4b4428484866701b15244394f0056943c43825158255731bafe60efb880"
+        },
+        "CarrierSelector-Linux-x64": {
+          "id": 16796109737,
+          "sha256": "e96360df4833d15e97e6486dc6d7388065b0d0f36403428673aeb38ea2738cea"
+        },
+        "evidence-macOS-Apple-Silicon": {
+          "id": 16807966242
+        },
+        "evidence-macOS-Intel": {
+          "id": 16801665112
+        },
+        "evidence-Windows-x64": {
+          "id": 16798143711
+        },
+        "evidence-Linux-x64": {
+          "id": 16797828360
+        },
+        "CarrierSelector-source": {
+          "id": 16797252885
+        },
+        "coverage-linux": {
+          "id": 16797013650
+        }
+      }
+    }
+  ],
+  "responsiveness": {
+    "macOS-Apple-Silicon": {
+      "budget_policy": "required",
+      "records": [
+        {
+          "measurement_sha": "680f00ca60742c2f15f1f0c8ff52048e61ba542a",
+          "run_id": 49367481741,
+          "attempt": 4,
+          "workflow_path": ".github/workflows/ci.yml",
+          "job_id": 152007791107,
+          "job_name": "Responsiveness (macOS-Apple-Silicon watchdog)",
+          "artifact_id": 16800368343,
+          "artifact_name": "responsiveness-macos",
+          "artifact_sha256": "7e794a879ad9a04572b659b33e992144ead091d380e05f1130e4ec9b578bf7d4",
+          "report_sha256": "e13f428105a33ba470ed0787d5ef3b9a47a43a3138a60bab47eb457f57188bc5"
+        }
+      ]
+    },
+    "macOS-Intel": {
+      "budget_policy": "informational",
+      "records": [
+        {
+          "measurement_sha": "680f00ca60742c2f15f1f0c8ff52048e61ba542a",
+          "run_id": 49367481741,
+          "attempt": 4,
+          "workflow_path": ".github/workflows/ci.yml",
+          "job_id": 152007718638,
+          "job_name": "Responsiveness (macOS-Intel watchdog)",
+          "artifact_id": 16811616854,
+          "artifact_name": "responsiveness-macos-intel",
+          "artifact_sha256": "7af9168d0556f3dd0d301074b166aea6dfaf53450628d2568b5eb3b25c8bbb86",
+          "report_sha256": "45a6305a699e476a443a64921cf8c1cf239c23cf92c965afeac3566ea0cf05fb"
+        }
+      ]
+    },
+    "Windows-x64": {
+      "budget_policy": "required",
+      "records": [
+        {
+          "measurement_sha": "680f00ca60742c2f15f1f0c8ff52048e61ba542a",
+          "run_id": 49367481741,
+          "attempt": 4,
+          "workflow_path": ".github/workflows/ci.yml",
+          "job_id": 152007721348,
+          "job_name": "Responsiveness (Windows-x64 watchdog)",
+          "artifact_id": 16797028657,
+          "artifact_name": "responsiveness-windows",
+          "artifact_sha256": "867e86da20d7025d526518b89230815e6288699b38587719c14b4258a330a3d9",
+          "report_sha256": "80d1e31150dabeed83c632f66dec041262c6e9c25b0951798850969a86bf3ad9"
+        }
+      ]
+    },
+    "Linux-x64": {
+      "budget_policy": "required",
+      "records": [
+        {
+          "measurement_sha": "680f00ca60742c2f15f1f0c8ff52048e61ba542a",
+          "run_id": 49367481741,
+          "attempt": 4,
+          "workflow_path": ".github/workflows/ci.yml",
+          "job_id": 152007806625,
+          "job_name": "Responsiveness (Linux-x64 watchdog)",
+          "artifact_id": 16798975175,
+          "artifact_name": "responsiveness-linux",
+          "artifact_sha256": "fcbf7497f06e3a71ee67c52db7846c88e5463edf76ac19b17c5cc15cc2064cc2",
+          "report_sha256": "7cb753db422174f8586134abcb4e5a1423d26050ee16d7304613b46031baf5f1"
+        }
+      ]
+    }
+  },
+  "baselines": {
+    "reference": {
+      "report_sha256": "a0c46c3d3b0f85eceefb856435e4d61d972e8e574007409aa9af238b04e78fdb",
+      "machine": "Apple M5, macOS 27.2.1 (26B131)",
+      "provenance": "python-build-standalone 3.14.10 + Tcl/Tk 9.0.5 built from pinned sources; measure_responsiveness.py --mode reference"
+    },
+    "ci": {
+      "macOS-Apple-Silicon": [
+        {
+          "measurement_sha": "680f00ca60742c2f15f1f0c8ff52048e61ba542a",
+          "run_id": 49367481741,
+          "attempt": 4,
+          "workflow_path": ".github/workflows/ci.yml",
+          "job_id": 152007791107,
+          "job_name": "Responsiveness (macOS-Apple-Silicon watchdog)",
+          "artifact_id": 16800368343,
+          "artifact_name": "responsiveness-macos",
+          "artifact_sha256": "7e794a879ad9a04572b659b33e992144ead091d380e05f1130e4ec9b578bf7d4",
+          "report_sha256": "e13f428105a33ba470ed0787d5ef3b9a47a43a3138a60bab47eb457f57188bc5"
+        }
+      ],
+      "macOS-Intel": [
+        {
+          "measurement_sha": "680f00ca60742c2f15f1f0c8ff52048e61ba542a",
+          "run_id": 49367481741,
+          "attempt": 4,
+          "workflow_path": ".github/workflows/ci.yml",
+          "job_id": 152007718638,
+          "job_name": "Responsiveness (macOS-Intel watchdog)",
+          "artifact_id": 16811616854,
+          "artifact_name": "responsiveness-macos-intel",
+          "artifact_sha256": "7af9168d0556f3dd0d301074b166aea6dfaf53450628d2568b5eb3b25c8bbb86",
+          "report_sha256": "45a6305a699e476a443a64921cf8c1cf239c23cf92c965afeac3566ea0cf05fb"
+        }
+      ],
+      "Windows-x64": [
+        {
+          "measurement_sha": "680f00ca60742c2f15f1f0c8ff52048e61ba542a",
+          "run_id": 49367481741,
+          "attempt": 4,
+          "workflow_path": ".github/workflows/ci.yml",
+          "job_id": 152007721348,
+          "job_name": "Responsiveness (Windows-x64 watchdog)",
+          "artifact_id": 16797028657,
+          "artifact_name": "responsiveness-windows",
+          "artifact_sha256": "867e86da20d7025d526518b89230815e6288699b38587719c14b4258a330a3d9",
+          "report_sha256": "80d1e31150dabeed83c632f66dec041262c6e9c25b0951798850969a86bf3ad9"
+        }
+      ],
+      "Linux-x64": [
+        {
+          "measurement_sha": "680f00ca60742c2f15f1f0c8ff52048e61ba542a",
+          "run_id": 49367481741,
+          "attempt": 4,
+          "workflow_path": ".github/workflows/ci.yml",
+          "job_id": 152007806625,
+          "job_name": "Responsiveness (Linux-x64 watchdog)",
+          "artifact_id": 16798975175,
+          "artifact_name": "responsiveness-linux",
+          "artifact_sha256": "fcbf7497f06e3a71ee67c52db7846c88e5463edf76ac19b17c5cc15cc2064cc2",
+          "report_sha256": "7cb753db422174f8586134abcb4e5a1423d26050ee16d7304613b46031baf5f1"
+        }
+      ]
+    }
+  },
+  "stress_exemption": {
+    "approved_by": "owner",
+    "approval_date": "2026-12-14",
+    "reason": "Владелец разрешил публикацию 7.0.1 без стресс-тестов: изменение узкое (исправление обновления привязок), полный стресс 7.0.0 пройден на всех платформах ранее, стресс-запуск 7.0.1 остановлен решением владельца.",
+    "compensating_evidence": [
+      "CI run 49367481741 attempt 2 on 680f00c: четыре платформы собраны и приняты (acceptance.json по каждой), policy/self-tests, Coverage (Linux), Source archive, отзывчивость всех платформ.",
+      "Codex: GO на исправление baseline (f598899), условный GO и подтверждение правок gate stress_exemption и текста release-notes.",
+      "Unit/integration-тесты и сквозной VirtualIPhoneBench-тест «чистое состояние → обновление → откат»; проверка на физическом iPhone владельцем: обновление MTN_cy 73.0 → 74.0 сработало."
+    ]
+  }
+}
