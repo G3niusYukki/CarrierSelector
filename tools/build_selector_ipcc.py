@@ -35,6 +35,14 @@ APPLE_PRODUCTION_P384 = bytes.fromhex(
     "ed7796dd138d3b8550e4eef9cf53490059e615cd260ed0d53f37c781ebd92efdd"
     "7c6779afa27cf617269d603a2eb544a61c45dfcd337643ebb4f28b548eaa97"
 )
+# Official Apple Development/Beta Carrier Bundle P-384 public key
+# (PublicKeys::pkcs1_sha2_384_development_publickey in /usr/lib/CarrierBundleUtilities.dylib),
+# used by Apple to sign CBSignature3 in early iOS developer beta carrier bundles (e.g. 74.5.x).
+APPLE_DEVELOPMENT_P384 = bytes.fromhex(
+    "0491fd89e6c211bbce45f3eabc9555433ea1731e77341fc6f8c794ffc8b6248c78"
+    "dbd0b00b7ec0c8932d1ad0a9ba6bc12f2c0098a2cf64f61f6aa77d3273276ecc7"
+    "0f83e9676a4a8237d3336ecafc64c888968a8ce3c1635c321b3e57954ad9343"
+)
 
 
 class BuildError(ValueError):
@@ -224,9 +232,11 @@ def verify_apple_signatures(files: dict[str, bytes]) -> dict[str, str]:
     if expected != actual:
         raise BuildError("signature files do not correspond exactly to payload groups")
 
-    key = ec.EllipticCurvePublicKey.from_encoded_point(
-        ec.SECP384R1(), APPLE_PRODUCTION_P384
-    )
+    candidate_keys = [
+        ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP384R1(), raw_key)
+        for raw_key in (APPLE_PRODUCTION_P384, APPLE_DEVELOPMENT_P384)
+    ]
+    selected_key = None
     digests: dict[str, bytes] = {}
     result: dict[str, str] = {}
     for group in ["common"] + sorted(set(grouped) - {"common"}):
@@ -250,11 +260,27 @@ def verify_apple_signatures(files: dict[str, bytes]) -> dict[str, str]:
             signature = document["CBSignature3"]
             if not isinstance(signature, bytes):
                 raise TypeError
-            key.verify(
-                signature,
-                digests[group],
-                ec.ECDSA(utils.Prehashed(hashes.SHA384())),
-            )
+            if selected_key is not None:
+                selected_key.verify(
+                    signature,
+                    digests[group],
+                    ec.ECDSA(utils.Prehashed(hashes.SHA384())),
+                )
+            else:
+                last_exc: InvalidSignature | None = None
+                for candidate in candidate_keys:
+                    try:
+                        candidate.verify(
+                            signature,
+                            digests[group],
+                            ec.ECDSA(utils.Prehashed(hashes.SHA384())),
+                        )
+                        selected_key = candidate
+                        break
+                    except InvalidSignature as exc:
+                        last_exc = exc
+                if selected_key is None:
+                    raise last_exc or InvalidSignature()
         except InvalidSignature as exc:
             raise BuildError(f"invalid Apple signature group: {group}") from exc
         except (KeyError, TypeError, plistlib.InvalidFileException) as exc:
