@@ -11,21 +11,21 @@ import tempfile
 import threading
 
 CONFIRMATIONS={
- 'INSTALL':('Привязать пакеты','Подтвердите установку выбранных пакетов и одну перезагрузку iPhone.'),
- 'RESTORE':('Восстановить','Подтвердите восстановление выбранных исходных пакетов и одну перезагрузку iPhone.'),
- 'RESET':('Сбросить привязки','Подтвердите штатное удаление выбранных привязок и одну перезагрузку iPhone.'),
- 'FOREIGN':('Подтвердить иностранную SIM','Выбрана SIM другой страны. Подтвердите осознанно; далее будет отдельное подтверждение операции.'),
- 'RETRY':('Повторить отправку','Подтвердите повторную отправку только согласно предупреждениям ядра.'),
- 'YES':('Использовать старую запись','Подтвердите использование старой записи восстановления.'),
- 'DELETE_CACHE':('Удалить комплект','Удалить только выбранный комплект скачанных пакетов? iPhone, данные восстановления и другие сборки не изменяются.'),
- 'CLEAR':('Очистить кеш','Удалить только скачанные полные пакеты. Данные восстановления сохраняются.'),
- 'DOWNLOAD':('Скачать пакеты','Подтвердите загрузку и проверку пакетов.'),
+ 'INSTALL':('绑定配置包','请确认安装所选配置包并重启 iPhone 一次。'),
+ 'RESTORE':('恢复','请确认恢复所选原始配置包并重启 iPhone 一次。'),
+ 'RESET':('重置绑定','请确认按标准方式移除所选绑定并重启 iPhone 一次。'),
+ 'FOREIGN':('确认境外 SIM','已选择其他国家/地区的 SIM 卡。请审慎确认；后续仍需单独确认操作。'),
+ 'RETRY':('重新发送','请仅在符合核心警告提示的情况下确认重新发送。'),
+ 'YES':('使用旧记录','请确认使用旧的恢复记录。'),
+ 'DELETE_CACHE':('删除缓存包','仅删除所选的已下载缓存包？不会更改 iPhone、恢复数据或其他固件版本。'),
+ 'CLEAR':('清空缓存','仅删除已下载的完整配置包，恢复数据将保留。'),
+ 'DOWNLOAD':('下载配置包','请确认下载并校验配置包。'),
 }
 def confirmation_text(prompt):
     found=[v for k,v in CONFIRMATIONS.items() if re.search(r'(?<![A-Z])'+k+r'(?![A-Z])',prompt)]
     if len(found)==1:return found[0]
     # The adapter rejects unknown prompts before presenting them. Never hide an unknown request.
-    return 'Подтвердить',prompt
+    return '确认',prompt
 
 def read_usb_ids():
     from pymobiledevice3.usbmux import list_devices
@@ -202,7 +202,7 @@ def write_settings(legacy,data):
         from carrier_cdn.util import atomic_write_json
         atomic_write_json(target,data);return
     target.parent.mkdir(parents=True,exist_ok=True)
-    if target.is_symlink():raise OSError('Настройки являются символической ссылкой')
+    if target.is_symlink():raise OSError('设置文件是符号链接')
     fd, name=tempfile.mkstemp(prefix='.carrierselector-',dir=target.parent)
     try:
         with os.fdopen(fd,'wb') as f:plistlib.dump(data,f);f.flush();os.fsync(f.fileno())
@@ -389,8 +389,8 @@ def confirmation_summary(transcript,view=None):
         if not line:
             if lines and lines[-1]:lines.append('')
             continue
-        if re.fullmatch(r'Пакет .+: проверяю локальный кеш\.\.\.',line):continue
-        if re.fullmatch(r'Пакет готов: .+ \(\d+ байт, [\d.,]+ с\)',line):continue
+        if re.fullmatch(r'配置包 .+?：正在检查本地缓存\.\.\.',line):continue
+        if re.fullmatch(r'配置包就绪：.+?（\d+ 字节，[\d.,]+ 秒）',line):continue
         m=re.fullmatch(r'(SIM [12]) → (.+)',line)
         if m and view:
             slot='kOne' if m[1]=='SIM 1' else 'kTwo'
@@ -420,10 +420,10 @@ def cache_set_path(root, product, hardware, build, models):
     if (not expected or str(hardware).casefold()!=str(expected).casefold()
             or not re.fullmatch(r'iPhone\d+,\d+',str(product))
             or not re.fullmatch(r'\d+[A-Z]\d+[a-z]?',str(build))):
-        raise ValueError('Недопустимый комплект кеша')
+        raise ValueError('无效的缓存包')
     target=root/product/build/board_component(hardware)
     if not safe_cache_path(target) or not target.resolve().is_relative_to(root.resolve()):
-        raise OSError('Небезопасный путь кеша; удаление запрещено')
+        raise OSError('缓存路径不安全，禁止删除')
     return target
 
 
@@ -438,7 +438,7 @@ def cache_inventory(cache_dir, index_dir, models):
     def safe_file(path):
         return path.is_file() and not path.is_symlink()
     if not safe_cache_path(cache_dir) or not safe_cache_path(index_dir):
-        raise OSError('Небезопасный путь кеша: символическая ссылка')
+        raise OSError('缓存路径不安全：存在符号链接')
     rows=[]
     for product,hardware in sorted(models):
         model_dir=cache_dir/product;board=board_component(hardware)
@@ -458,16 +458,16 @@ def cache_inventory(cache_dir, index_dir, models):
                         present.add((version_dir.name,bundle))
                     else:incomplete+=1
             if not present and not incomplete:continue
-            ios='—';total=None;matched=None;note='Индекс отсутствует'
+            ios='—';total=None;matched=None;note='缺少索引'
             index=index_dir/f'{product}_{build}_{board}.json'
             if safe_file(index):
                 try:
                     data=load_index(index);DynamicProvider._check_index(data,product,build,hardware)
                     expected={(str(r['version']),b) for b,r in entries(data)}
                     ios=str(data['ios']);total=len(expected);matched=len(present & expected)
-                    note='Все записи на диске' if matched==total else 'Не все записи на диске'
-                    if len(present-expected):note+='; вне индекса: '+str(len(present-expected))
-                except Exception:note='Ошибка локального индекса'
-            if incomplete:note+='; неполных: '+str(incomplete)
+                    note='所有条目均已在磁盘' if matched==total else '部分条目缺失'
+                    if len(present-expected):note+='；索引外：'+str(len(present-expected))
+                except Exception:note='本地索引错误'
+            if incomplete:note+='；不完整：'+str(incomplete)
             rows.append(dict(product=product,hardware=hardware,build=build,ios=ios,count=len(present),total=total,matched=matched,note=note))
     return rows

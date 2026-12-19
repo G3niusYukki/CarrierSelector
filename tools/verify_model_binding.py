@@ -38,8 +38,8 @@ def main(argv: list[str] | None = None) -> int:
     base = c.resource_root() / "embedded_catalog"
     problems: list[str] = []
     signature_checked: set[str] = set()
-    print(f"{'Модель':12} {'Плата':8} {'Свой набор':14} {'опер.':>5} {'своя прошивка':>13} {'проверенный':>11} "
-          f"{'прочие':>6} {'не под плату в прошивке':>23}")
+    print(f"{'机型':12} {'主板':8} {'专属目录':14} {'运营商':>5} {'自身固件':>13} {'已验证':>11} "
+          f"{'其他':>6} {'固件中不适配主板':>23}")
     for family in catalog["families"]:
         own_root = family["catalog_root"]
         own_dir = base / own_root
@@ -49,7 +49,7 @@ def main(argv: list[str] | None = None) -> int:
                 overview["version"] = args.ios
             matched = c.matching_family(catalog, overview)
             if matched is not family:
-                problems.append(f"{product}/{hardware}: определяется не как «{family['name']}»")
+                problems.append(f"{product}/{hardware}：未识别为“{family['name']}”")
                 continue
             short = c.board_short(hardware)
             offered = {row["identifier"]: row for row in c.offered_profiles(c.profiles_for(catalog, family, overview))}
@@ -60,17 +60,17 @@ def main(argv: list[str] | None = None) -> int:
                 # set as foreign.
                 for row in offered.values():
                     if not c.is_suitable(row):
-                        problems.append(f"{product}: предлагается неподходящий {row['label']}")
+                        problems.append(f"{product}：提供了不适用的配置包 {row['label']}")
                     chosen = c.bundle_path(str(row["path"]))
                     if row["compatibility_score"] == 400 and not board_has_settings(chosen, short) \
                             and not c._supported_devices(chosen):
-                        problems.append(f"{product}: {row['label']} помечен «точные настройки», но блока {short} нет")
+                        problems.append(f"{product}：{row['label']} 标记为“精确适配”，但缺少主板 {short} 的配置块")
                     if row["path"] not in signature_checked:
                         try:
                             files, _ = read_bundle(chosen)
                             verify_apple_signatures(files)
                         except Exception as exc:
-                            problems.append(f"{product}: {row['label']}: подпись Apple не прошла: {exc}")
+                            problems.append(f"{product}：{row['label']}：Apple 签名校验失败：{exc}")
                         signature_checked.add(row["path"])
                 print(f"{product:12} {short:8} {args.ios:14} {len(offered):5}  version-aware")
                 continue
@@ -85,35 +85,35 @@ def main(argv: list[str] | None = None) -> int:
                     continue
                 row = offered.get(identifier)
                 if row is None:
-                    problems.append(f"{product}: {bundle.name} есть в прошивке, но не предлагается")
+                    problems.append(f"{product}：{bundle.name} 存在于固件中但未被提供")
                     continue
                 chosen = c.bundle_path(str(row["path"]))
                 if chosen == bundle.resolve():
                     stats["own"] += 1
                 elif not str(row.get("key", "")).startswith("catalog-"):
                     if row["compatibility_score"] == 400 and not board_has_settings(chosen, short):
-                        problems.append(f"{product}: проверенный {row['label']} без настроек платы {short}")
+                        problems.append(f"{product}：已验证配置包 {row['label']} 缺少主板 {short} 的配置")
                     stats["curated"] += 1
                 else:
                     stats["other"] += 1
-                    problems.append(f"{product}: {identifier} взят не из своей прошивки, а из {row['path']}")
+                    problems.append(f"{product}：{identifier} 未取自自身固件，而是来自 {row['path']}")
             for row in offered.values():
                 if not c.is_suitable(row):
-                    problems.append(f"{product}: предлагается неподходящий {row['label']}")
+                    problems.append(f"{product}：提供了不适用的配置包 {row['label']}")
                 if row["compatibility_score"] == 400 and not board_has_settings(c.bundle_path(str(row["path"])), short) \
                         and not c._supported_devices(c.bundle_path(str(row["path"]))):
-                    problems.append(f"{product}: {row['label']} помечен «точные настройки», но блока {short} нет")
+                    problems.append(f"{product}：{row['label']} 标记为“精确适配”，但缺少主板 {short} 的配置块")
                 if row["path"] not in signature_checked:
                     try:
                         files, _ = read_bundle(c.bundle_path(str(row["path"])))
                         verify_apple_signatures(files)
                     except Exception as exc:
-                        problems.append(f"{product}: {row['label']}: подпись Apple не прошла: {exc}")
+                        problems.append(f"{product}：{row['label']}：Apple 签名校验失败：{exc}")
                     signature_checked.add(row["path"])
             print(f"{product:12} {short:8} {own_root:14} {len(offered):5} {stats['own']:13} {stats['curated']:11} "
                   f"{stats['other']:6} {stats['unsuitable_in_firmware']:23}")
-    print(f"\nПроверено подписей Apple у предлагаемых профилей: {len(signature_checked)}")
-    print(f"ПРОБЛЕМ: {len(problems)}")
+    print(f"\n已校验推荐配置文件的 Apple 签名数：{len(signature_checked)}")
+    print(f"问题数：{len(problems)}")
     for line in problems[:40]:
         print("   ", line)
     return 1 if problems else 0

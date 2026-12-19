@@ -129,101 +129,97 @@ VERIFY_TIMEOUT = 240
 REBOOT_DOWN_TIMEOUT = 60   # the phone must leave USB this soon after the restart command
 
 PHASE_RU = {
-    "checked": "проверка пройдена, отправка начата",
-    "installed": "пакеты отправлены, перезагрузка не выполнена",
-    "partially_installed": "отправлена только часть пакетов",
-    "sent_unconfirmed": "пакет отправлен, ответ iPhone не получен",
-    "send_failed": "ошибка во время отправки",
-    "awaiting_manual_restart": "ожидалась ручная перезагрузка",
-    "restart_requested": "перезагрузка запрошена",
-    "unconfirmed_after_restart": "после перезагрузки профиль не подтвердился",
-    "partially_verified": "после перезагрузки подтверждена только часть профилей",
-    "restart_not_observed": "перезагрузка не обнаружена",
+    "checked": "校验已通过，开始发送",
+    "installed": "配置包已发送，尚未执行重启",
+    "partially_installed": "仅发送了部分配置包",
+    "sent_unconfirmed": "配置包已发送，未收到 iPhone 响应",
+    "send_failed": "发送过程中出错",
+    "awaiting_manual_restart": "等待手动重启",
+    "restart_requested": "已请求重启",
+    "unconfirmed_after_restart": "重启后未确认配置生效",
+    "partially_verified": "重启后仅确认部分配置生效",
+    "restart_not_observed": "未检测到重启",
 }
 
-APN_HELP_RU = """Справка: APN и MMS операторов России и Беларуси
+APN_HELP_RU = """帮助：俄罗斯与白俄罗斯运营商 APN 与 MMS 设置
 =============================================
 
-Путь на iPhone:
-  Настройки → Сотовая связь → нужная линия → Сотовая сеть передачи данных.
+iPhone 设置路径：
+  设置 → 蜂窝网络 → 对应号码 → 蜂窝数据网络。
 
-Раздел виден только тогда, когда активный операторский пакет разрешает ручную
-правку APN. Если раздела нет, iOS не применит ручные значения: выберите пакет,
-разрешающий правку, либо используйте автоматические настройки оператора.
-Поля IMS/VoLTE/Wi-Fi Calling вручную не заполняются — их задаёт пакет.
+仅当当前生效的运营商配置包允许手动编辑 APN 时，该页面才会显示。如果没有显示该入口，iOS 不会应用手动设置的值：请选择允许编辑的配置包，或使用运营商自动配置。
+IMS/VoLTE/Wi-Fi 通话字段无需手动填写，均由配置包自动提供。
 
-МТС
-  Сотовые данные / LTE / Режим модема: internet.mts.ru · пользователь mts · пароль mts
-  MMS: APN mms.mts.ru · пользователь mts · пароль mts
-       MMSC http://mmsc · прокси 192.168.192.192:8080 · размер 512000
+MTS
+  蜂窝数据 / LTE / 个人热点：internet.mts.ru · 用户名 mts · 密码 mts
+  MMS：APN mms.mts.ru · 用户名 mts · 密码 mts
+       MMSC http://mmsc · 代理 192.168.192.192:8080 · 最大信息大小 512000
 
-МегаФон
-  Сотовые данные / LTE / Режим модема: internet · имя и пароль пустые
-  MMS: APN mms · пользователь mms · пароль mms
-       MMSC http://mmsc:8002 · прокси 10.10.10.10:8080 · размер 307200
+MegaFon
+  蜂窝数据 / LTE / 个人热点：internet · 用户名和密码留空
+  MMS：APN mms · 用户名 mms · 密码 mms
+       MMSC http://mmsc:8002 · 代理 10.10.10.10:8080 · 最大信息大小 307200
 
 Yota
-  Сотовые данные / LTE / Режим модема: internet.yota · имя и пароль пустые
-  MMS: APN mms.yota · имя и пароль пустые
-       MMSC http://mmsc:8002 · прокси 10.10.10.10:8080 · размер 307200
+  蜂窝数据 / LTE / 个人热点：internet.yota · 用户名和密码留空
+  MMS：APN mms.yota · 用户名和密码留空
+       MMSC http://mmsc:8002 · 代理 10.10.10.10:8080 · 最大信息大小 307200
 
-Билайн
-  Сотовые данные / LTE / Режим модема: internet.beeline.ru
-  Пользователь: beeline · пароль: beeline
-  MMS: APN mms.beeline.ru · пользователь beeline · пароль beeline
-       MMSC http://mms/ · прокси 192.168.94.23:8080 · размер 512000
+Beeline
+  蜂窝数据 / LTE / 个人热点：internet.beeline.ru
+  用户名：beeline · 密码：beeline
+  MMS：APN mms.beeline.ru · 用户名 beeline · 密码 beeline
+       MMSC http://mms/ · 代理 192.168.94.23:8080 · 最大信息大小 512000
 
 T2 / Tele2
-  Сотовые данные / LTE / Режим модема: internet.tele2.ru · имя и пароль пустые
-  MMS: APN mms.tele2.ru · имя и пароль пустые
-       MMSC http://mmsc.tele2.ru · прокси 193.12.40.65:8080 · размер 1048576
+  蜂窝数据 / LTE / 个人热点：internet.tele2.ru · 用户名和密码留空
+  MMS：APN mms.tele2.ru · 用户名和密码留空
+       MMSC http://mmsc.tele2.ru · 代理 193.12.40.65:8080 · 最大信息大小 1048576
 
-СберМобайл
-  Сотовые данные / LTE / Режим модема: sberbank · имя и пароль пустые
-  MMS: оставить автоматические значения оператора.
+SberMobile
+  蜂窝数据 / LTE / 个人热点：sberbank · 用户名和密码留空
+  MMS：保持运营商自动配置。
 
-Ростелеком Мобайл
-  Сотовые данные / LTE / Режим модема: internet.rtk.ru · имя и пароль пустые
-  MMS: оставить автоматические значения оператора.
+Rostelecom Mobile
+  蜂窝数据 / LTE / 个人热点：internet.rtk.ru · 用户名和密码留空
+  MMS：保持运营商自动配置。
 
-Т-Банк Мобайл
-  Сотовые данные / LTE / Режим модема: tt · имя и пароль пустые
-  MMS: оставить автоматические значения оператора.
+T-Bank Mobile
+  蜂窝数据 / LTE / 个人热点：tt · 用户名和密码留空
+  MMS：保持运营商自动配置。
 
-ВТБ Мобайл
-  Сотовые данные / LTE / Режим модема: vtb · имя и пароль пустые
-  MMS: оставить автоматические значения оператора.
+VTB Mobile
+  蜂窝数据 / LTE / 个人热点：vtb · 用户名和密码留空
+  MMS：保持运营商自动配置。
 
-Газпромбанк Мобайл
-  Сотовые данные / LTE / Режим модема: gpb · имя и пароль пустые
-  MMS: оставить автоматические значения оператора.
+Gazprombank Mobile
+  蜂窝数据 / LTE / 个人热点：gpb · 用户名和密码留空
+  MMS：保持运营商自动配置。
 
-Беларусь — МТС BY
-  Сотовые данные / LTE / Режим модема: mts · пользователь mts · пароль mts
-  MMS: APN mts · пользователь mts · пароль mts
-       MMSC http://mmsc · прокси 192.168.192.168:8080 · размер 614400
+白俄罗斯 — MTS BY
+  蜂窝数据 / LTE / 个人热点：mts · 用户名 mts · 密码 mts
+  MMS：APN mts · 用户名 mts · 密码 mts
+       MMSC http://mmsc · 代理 192.168.192.168:8080 · 最大信息大小 614400
 
-Беларусь — A1
-  Сотовые данные / LTE / Режим модема: internet · имя и пароль пустые
-  MMS: APN mms · имя и пароль пустые
-       MMSC http://mmsc · прокси 10.200.15.15:8080 · размер 307200
+白俄罗斯 — A1
+  蜂窝数据 / LTE / 个人热点：internet · 用户名和密码留空
+  MMS：APN mms · 用户名和密码留空
+       MMSC http://mmsc · 代理 10.200.15.15:8080 · 最大信息大小 307200
 
-Беларусь — life:)
-  Сотовые данные / LTE / Режим модема: internet.life.com.by · имя и пароль пустые
-  MMS: APN mms.life.com.by · имя и пароль пустые
-       MMSC http://mms.life.com.by/mmsc · прокси 10.10.10.20:8080 · размер 307200
+白俄罗斯 — life:)
+  蜂窝数据 / LTE / 个人热点：internet.life.com.by · 用户名和密码留空
+  MMS：APN mms.life.com.by · 用户名和密码留空
+       MMSC http://mms.life.com.by/mmsc · 代理 10.10.10.20:8080 · 最大信息大小 307200
 
-Важно:
-  • вводите значения латиницей, без пробелов до и после;
-  • после изменения перезагрузите iPhone или включите и выключите авиарежим;
-  • ручные APN хранятся отдельно для SIM и могут сохраниться после смены пакета;
-  • «Сбросить настройки» внизу страницы возвращает значения активного пакета;
-  • для региональных операторов и других MVNO используйте значения их поддержки:
-    единых настроек для всех виртуальных операторов не существует.
+注意事项：
+  • 请使用英文字符输入，前后不要留空格；
+  • 修改后请重启 iPhone，或开关一次飞行模式；
+  • 手动 APN 按 SIM 单独保存，更换配置包后可能仍然保留；
+  • 页面底部的「还原设置」可恢复当前配置包的默认值；
+  • 地区性运营商及其他虚拟运营商（MVNO）请以其客服提供的参数为准：
+    虚拟运营商并没有通用的统一设置。
 
-Основные значения МТС, МегаФона, Yota, Билайна, T2, СберМобайла и операторов
-Беларуси (МТС BY, A1, life:)) прочитаны из встроенных Apple carrier bundles. Остальные APN сверены с официальными
-справочными страницами соответствующих операторов.
+MTS、MegaFon、Yota、Beeline、T2、SberMobile 以及白俄罗斯运营商（MTS BY、A1、life:)）的主要参数均提取自 Apple 内置运营商配置包，其余 APN 参数已与对应运营商官方帮助页面核对。
 """
 
 
@@ -253,8 +249,8 @@ _PRIVATE_HEX = re.compile(r"\b[0-9A-Fa-f]{8}-?[0-9A-Fa-f]{16}\b|\b[0-9a-fA-F]{40
 
 def scrub(text: object) -> str:
     """Remove IMSI/ICCID/UDID-like values before anything is written to the log."""
-    value = _PRIVATE_DIGITS.sub("<скрыто>", str(text))
-    return _PRIVATE_HEX.sub("<скрыто>", value)
+    value = _PRIVATE_DIGITS.sub("<已隐藏>", str(text))
+    return _PRIVATE_HEX.sub("<已隐藏>", value)
 
 
 def _app_bundle(path: Path) -> Path | None:
@@ -368,10 +364,10 @@ def log_dir() -> Path:
         preferred = Path.home() / "Library" / "Logs" / "CarrierSelector"
         key = str(preferred / _log_name())
         if any(p.is_symlink() for p in (preferred, preferred / _log_name())):
-            raise LogUnavailable("Небезопасный путь ~/Library/Logs/CarrierSelector")
+            raise LogUnavailable("不安全的路径 ~/Library/Logs/CarrierSelector")
         if key not in _LOG_DIRS:
             if not _usable_log_dir(preferred):
-                raise LogUnavailable("Нет доступа к ~/Library/Logs/CarrierSelector")
+                raise LogUnavailable("无法访问 ~/Library/Logs/CarrierSelector")
             _LOG_DIRS[key] = preferred
         return _LOG_DIRS[key]
     preferred = program_root() / "logs"
@@ -386,7 +382,7 @@ def log_dir() -> Path:
     fallback = state_root() / "logs"
     if not _usable_log_dir(fallback):
         raise LogUnavailable(
-            "ни каталог программы, ни папка служебных данных не принимают запись")
+            "程序目录和系统数据目录均无法写入")
     _LOG_DIRS[key] = fallback.resolve()
     return _LOG_DIRS[key]
 
@@ -400,8 +396,8 @@ def log_location() -> str:
     try:
         return str(log_path())
     except Exception as exc:
-        reason = str(exc) or "нет доступа"
-        return f"недоступен ({reason})"
+        reason = str(exc) or "无访问权限"
+        return f"不可用（{reason}）"
 
 
 def _forget_log_dir() -> None:
@@ -475,30 +471,30 @@ def _exception_is(exc: BaseException, *names: str) -> bool:
 
 
 def explain_error(exc: BaseException) -> str:
-    """Turn library exceptions into an actionable Russian message."""
+    """Turn library exceptions into an actionable Simplified Chinese message."""
     if _exception_is(exc, "PasswordRequiredError", "PasscodeRequiredError"):
-        return "iPhone заблокирован. Разблокируйте его, не отключая кабель, и повторите."
+        return "iPhone 已锁定。请保持数据线连接并解锁 iPhone，然后重试。"
     if _exception_is(exc, "PairingDialogResponsePendingError"):
-        return ("на iPhone ждёт ответа вопрос «Доверять этому компьютеру?». "
-                "Нажмите «Доверять», введите код-пароль и повторите.")
+        return ("iPhone 正在等待「要信任此电脑吗？」的确认。"
+                "请轻点「信任」，输入锁屏密码后重试。")
     if _exception_is(exc, "UserDeniedPairingError"):
-        return ("на iPhone выбрано «Не доверять». Отключите и снова подключите кабель, "
-                "затем нажмите «Доверять».")
+        return ("iPhone 上选择了「不信任」。请拔下并重新连接数据线，"
+                "然后轻点「信任」。")
     if _exception_is(exc, "NotPairedError", "InvalidHostIDError", "FatalPairingError", "PairingError"):
-        return ("компьютер не сопряжён с iPhone. Переподключите кабель, разблокируйте iPhone "
-                "и подтвердите «Доверять этому компьютеру».")
+        return ("电脑尚未与 iPhone 配对。请重新连接数据线，解锁 iPhone "
+                "并确认「信任此电脑」。")
     if _exception_is(exc, "ConnectionFailedToUsbmuxdError"):
         if os.name == "nt":
-            return ("не запущена служба Apple Mobile Device Service. Установите приложение "
-                    "Apple Devices или iTunes и перезагрузите Windows.")
+            return ("Apple Mobile Device Service 服务未运行。请安装 "
+                    "Apple Devices 或 iTunes，然后重启 Windows。")
         if sys.platform == "darwin":
-            return "служба usbmuxd macOS недоступна. Переподключите iPhone или перезагрузите Mac."
-        return ("служба usbmuxd не запущена. Установите и запустите её: "
+            return "macOS 的 usbmuxd 服务不可用。请重新连接 iPhone 或重启 Mac。"
+        return ("usbmuxd 服务未运行。请安装并启动它："
                 "sudo systemctl start usbmuxd")
     if isinstance(exc, (asyncio.TimeoutError, ConnectionTerminatedError)) or _exception_is(
             exc, "DeviceNotFoundError", "ConnectionFailedError", "MuxException"):
-        return ("iPhone не ответил вовремя. Проверьте кабель, разблокируйте iPhone "
-                "и повторите действие.")
+        return ("iPhone 未及时响应。请检查数据线，解锁 iPhone "
+                "并重试。")
     if isinstance(exc, (BuildError, RuntimeError)):
         return scrub(exc)
     return scrub(f"{type(exc).__name__}: {exc}")
@@ -508,7 +504,7 @@ def load_catalog() -> dict[str, object]:
     path = resource_root() / "embedded_catalog" / "catalog.json"
     catalog = json.loads(path.read_text(encoding="utf-8"))
     if catalog.get("format") != 1:
-        raise BuildError("повреждён встроенный каталог")
+        raise BuildError("内置目录已损坏")
     return catalog
 
 
@@ -539,7 +535,7 @@ def _catalog_root_profiles(root_name: str, family_name: str) -> tuple[dict[str, 
     family = {"name": family_name or root_name, "catalog_root": root_name}
     root = bundle_path(root_name)
     if not root.is_dir():
-        raise BuildError(f"отсутствует полный каталог {family['name']}")
+        raise BuildError(f"缺少完整目录 {family['name']}")
     rows = []
     for directory in sorted(root.glob("*.bundle"), key=lambda path: path.name.casefold()):
         # System fallback/metadata bundles are not selectable operator profiles.
@@ -551,13 +547,13 @@ def _catalog_root_profiles(root_name: str, family_name: str) -> tuple[dict[str, 
             info = plistlib.loads((directory / "Info.plist").read_bytes())
             carrier = plistlib.loads((directory / "carrier.plist").read_bytes())
         except (OSError, plistlib.InvalidFileException) as exc:
-            raise BuildError(f"повреждён профиль {directory.name}") from exc
+            raise BuildError(f"配置文件已损坏：{directory.name}") from exc
         identifier = info.get("CFBundleIdentifier")
         version = info.get("CFBundleVersion")
         if (not (directory / "carrier.plist").is_file()
                 or not isinstance(identifier, str) or not identifier.startswith("com.apple.")
                 or not isinstance(version, str)):
-            raise BuildError(f"некорректный профиль {directory.name}")
+            raise BuildError(f"配置文件无效：{directory.name}")
         name = str(info.get("CFBundleName") or directory.stem)
         public_name = carrier.get("CarrierName") if isinstance(carrier, dict) else None
         suffix = (
@@ -593,7 +589,7 @@ def _supported_devices(directory: Path) -> set[str]:
     try:
         document = plistlib.loads(path.read_bytes())
     except (OSError, plistlib.InvalidFileException) as exc:
-        raise BuildError(f"повреждён supported_devices.plist в {directory.name}") from exc
+        raise BuildError(f"{directory.name} 中的 supported_devices.plist 已损坏") from exc
     if not isinstance(document, dict):
         return set()
     values: set[str] = set()
@@ -610,7 +606,7 @@ def _supported_devices(directory: Path) -> set[str]:
 def profile_compatibility(directory: Path, overview: dict[str, object] | None) -> tuple[int, str]:
     """Rank a signed bundle without treating a missing board override as rejection."""
     if not overview:
-        return 100, "плата iPhone не определена"
+        return 100, "未识别 iPhone 主板"
     hardware = str(overview.get("hardware", ""))
     short = board_short(hardware)
     product = str(overview.get("product", ""))
@@ -624,18 +620,18 @@ def profile_compatibility(directory: Path, overview: dict[str, object] | None) -
         if short.casefold() in {board.casefold() for board in boards}:
             matching_override = True
     if supported_match or matching_override:
-        return 400, f"точные настройки {short or hardware}"
+        return 400, f"精确适配 {short or hardware}"
     if overrides:
         # Board settings exist only for OTHER models.  iOS evaluates the
         # override groups against the device ("Device overlay decision"), so
         # such a variant is not what Apple ships for this board.
-        return UNSUITABLE_SCORE, "общие настройки; отдельного override платы нет"
+        return UNSUITABLE_SCORE, "通用配置；缺少该主板的独立 override"
     if supported:
         # This is not an install gate.  Real devices accept the signed common
         # profile even when this advisory list predates the board (for example
         # MTS_ru 73.0 on D23).  Rank it below an unrestricted common bundle.
-        return 150, "общий профиль; плата не перечислена в справочном списке Apple"
-    return 300, "универсальные общие настройки"
+        return 150, "通用配置；该主板未列于 Apple 参考列表"
+    return 300, "通用配置"
 
 
 def catalog_roots(catalog: dict[str, object]) -> list[str]:
@@ -750,7 +746,7 @@ def profiles_for(
                 info = plistlib.loads((directory / "Info.plist").read_bytes())
                 row["version"] = str(info["CFBundleVersion"])
             except (OSError, KeyError, plistlib.InvalidFileException) as exc:
-                raise BuildError(f"повреждён профиль {row['label']}") from exc
+                raise BuildError(f"配置文件已损坏：{row['label']}") from exc
         score, compatibility = profile_compatibility(directory, overview)
         row["compatibility_score"] = score
         row["compatibility"] = compatibility
@@ -882,24 +878,22 @@ class BindingRecordError(BuildError):
 
 def _evidence_unreadable_message(reason: str) -> str:
     return (
-        f"файл подтверждённого наблюдения этой SIM {reason}. В нём лежит профиль, "
-        "который iPhone показал после установки, и именно он защищает от установки более "
-        "старой версии. Пока файл не прочитан, такая установка запрещена. Телефон не "
-        "изменён. Порядок: сначала выполните сброс (пункт 3); если это невозможно, "
-        "переименуйте в .bak только файл этой SIM с окончанием "
-        f"{VERIFIED_SUFFIX} в папке {BINDING_FILE} и повторите."
+        f"此 SIM 的已验证观测记录文件{reason}。该文件保存了安装后 iPhone 实际显示的配置，"
+        "用于防止误装更低版本。在文件恢复可读之前，禁止此类安装，手机未做更改。"
+        "处理步骤：请先执行重置（选项 3）；如果无法执行，请仅将 "
+        f"{BINDING_FILE} 文件夹中属于此 SIM、以 {VERIFIED_SUFFIX} 结尾的文件"
+        "重命名为 .bak 后再重试。"
     )
 
 
 def _binding_unreadable_message(reason: str) -> str:
     return (
-        f"файл состояния привязки этой SIM {reason}. Проверить, примет ли iOS новый пакет "
-        "поверх неизвестного состояния, нельзя: он может удалить его и вернуть встроенный "
-        "профиль. Телефон не изменён. Порядок: сначала выполните сброс (пункт 3); если это "
-        "невозможно, уберите из папки bindings в папке состояния только файл этой SIM "
-        "(переименуйте его в .bak) и повторите. Остальные записи удалять не нужно: они "
-        "защищают другие SIM. После удаления записи программа не знает, какой пакет стоит "
-        "на этой SIM, но установка снова станет возможной."
+        f"此 SIM 的绑定状态文件{reason}。无法判断 iOS 是否会在未知状态下接受新配置包："
+        "iOS 可能会删除该配置包并恢复内置配置。手机未做更改。"
+        "处理步骤：请先执行重置（选项 3）；如果无法执行，请仅移除状态目录中 bindings "
+        "文件夹里属于此 SIM 的文件（将其重命名为 .bak）后再重试。请勿删除其他记录，"
+        "它们用于保护其他 SIM。移除该记录后，程序将不再知晓此 SIM 当前安装的配置包，"
+        "但可以重新执行安装。"
     )
 
 
@@ -922,18 +916,18 @@ def load_binding(state: dict[str, object]) -> dict[str, object] | None:
     except FileNotFoundError:
         return None
     except OSError:
-        raise BindingRecordError(_binding_unreadable_message("не читается")) from None
+        raise BindingRecordError(_binding_unreadable_message("无法读取")) from None
     except UnicodeDecodeError:
         # Не UTF-8 — тоже нечитаемая авторитетная запись, а не повод разрешать.
-        raise BindingRecordError(_binding_unreadable_message("повреждён")) from None
+        raise BindingRecordError(_binding_unreadable_message("已损坏")) from None
     try:
         data = json.loads(text)
     except json.JSONDecodeError:
-        raise BindingRecordError(_binding_unreadable_message("повреждён")) from None
+        raise BindingRecordError(_binding_unreadable_message("已损坏")) from None
     if not isinstance(data, dict) or data.get("selector_sha256") != selector_digest(state):
-        raise BindingRecordError(_binding_unreadable_message("не соответствует этой SIM"))
+        raise BindingRecordError(_binding_unreadable_message("与此 SIM 不匹配"))
     if data.get("status") not in (BINDING_PENDING, BINDING_BOUND, BINDING_UNBOUND):
-        raise BindingRecordError(_binding_unreadable_message("содержит неизвестное состояние"))
+        raise BindingRecordError(_binding_unreadable_message("包含未知状态"))
     return data
 
 
@@ -978,13 +972,12 @@ def _identity_ok(value: object) -> bool:
 def _send_failure_message(after_send: bool, action: str) -> str:
     """Разный текст: до отправки телефон цел, после — уже изменён."""
     if not after_send:
-        return f"{action}; установка не начата, телефон не изменён"
+        return f"{action}；安装尚未开始，手机未做更改"
     return (
-        f"{action}. Телефон уже изменён, и iPhone показал профиль этой SIM; "
-        "повторную отправку не делайте. Локальная защита от установки более старой "
-        "версии на эту SIM не сохранилась, поэтому не устанавливайте её, пока не "
-        "восстановите состояние: выполните проверку (пункт 4) и сброс (пункт 3) "
-        "или повторите запуск после освобождения места на диске"
+        f"{action}。手机已被更改，且 iPhone 已显示此 SIM 的配置；请勿重复发送。"
+        "由于此 SIM 防降级（防止安装更旧版本）的本地保护未能保存，请在恢复状态前"
+        "不要安装更旧版本：请执行检查（选项 4）和重置（选项 3），"
+        "或清理磁盘空间后重新运行"
     )
 
 
@@ -1036,8 +1029,8 @@ def save_binding(state: dict[str, object], status: str, identity: dict[str, obje
     if not _write_binding_record(state, record):
         if required:
             raise BuildError(_send_failure_message(
-                after_send, "не удалось сохранить состояние привязки SIM в папке состояния"))
-        log("binding", status=status, reason=f"{reason} (не сохранено)")
+                after_send, "无法在状态目录中保存 SIM 绑定状态"))
+        log("binding", status=status, reason=f"{reason} (未保存)")
         return False
     if required:
         try:
@@ -1052,7 +1045,7 @@ def save_binding(state: dict[str, object], status: str, identity: dict[str, obje
         if persisted != intended:
             raise BuildError(_send_failure_message(
                 after_send,
-                "запись состояния привязки SIM не подтвердилась после сохранения"))
+                "SIM 绑定状态记录保存后未能通过回读校验"))
     log("binding", status=status, reason=reason,
         identity=f"{record.get('identity', {}).get('bundle_identifier', '')} "
                  f"{record.get('identity', {}).get('bundle_version', '')}".strip())
@@ -1073,20 +1066,20 @@ def load_verified_evidence(state: dict[str, object]) -> dict[str, object] | None
     except FileNotFoundError:
         return None
     except OSError:
-        raise BindingRecordError(_evidence_unreadable_message("не читается")) from None
+        raise BindingRecordError(_evidence_unreadable_message("无法读取")) from None
     except UnicodeDecodeError:
-        raise BindingRecordError(_evidence_unreadable_message("повреждён")) from None
+        raise BindingRecordError(_evidence_unreadable_message("已损坏")) from None
     try:
         data = json.loads(text)
     except json.JSONDecodeError:
-        raise BindingRecordError(_evidence_unreadable_message("повреждён")) from None
+        raise BindingRecordError(_evidence_unreadable_message("已损坏")) from None
     valid = (isinstance(data, dict) and data.get("format") == 1
              and data.get("selector_sha256") == selector_digest(state)
              and isinstance(data.get("attempt"), str) and bool(data.get("attempt"))
              and str(data.get("phase")) == VERIFIED_PHASE
              and _identity_ok(data.get("observed")))
     if not valid:
-        raise BindingRecordError(_evidence_unreadable_message("не соответствует этой SIM"))
+        raise BindingRecordError(_evidence_unreadable_message("与此 SIM 不匹配"))
     return data
 
 
@@ -1102,11 +1095,11 @@ def record_verified_evidence(state: dict[str, object], observed: dict[str, objec
     наблюдение.
     """
     if not _identity_ok(observed):
-        raise BuildError("наблюдённый профиль SIM не содержит идентификатор и версию")
+        raise BuildError("观测到的 SIM 配置缺少标识符或版本")
     if attempt is None:
         attempt = str((load_binding(state) or {}).get("attempt") or "")
     if not attempt:
-        raise BuildError("для наблюдённого профиля SIM нет записи попытки установки")
+        raise BuildError("观测到的 SIM 配置缺少安装尝试记录")
     path = evidence_path(state)
     record = {"format": 1, "selector_sha256": selector_digest(state),
               "attempt": attempt, "observed": _identity(observed),
@@ -1116,10 +1109,9 @@ def record_verified_evidence(state: dict[str, object], observed: dict[str, objec
         write_receipt(path, record)
     except OSError:
         raise BuildError(
-            "не удалось сохранить квитанцию проверки этой SIM. Телефон уже изменён, "
-            "и iPhone показал профиль, но локальная защита от установки более старой "
-            "версии не сохранилась; не устанавливайте её на эту SIM, пока не "
-            "восстановите состояние (проверка пунктом 4 и сброс пунктом 3)"
+            "无法保存此 SIM 的验证凭据。手机已被更改，且 iPhone 已显示配置，"
+            "但防降级（防止安装更旧版本）的本地保护未能保存；请在恢复状态前"
+            "不要为此 SIM 安装更旧版本（先用选项 4 检查，再用选项 3 重置）"
         ) from None
     try:
         stored = load_verified_evidence(state) or {}
@@ -1127,9 +1119,8 @@ def record_verified_evidence(state: dict[str, object], observed: dict[str, objec
         stored = {}
     if stored.get("attempt") != attempt or stored.get("observed") != record["observed"]:
         raise BuildError(
-            "квитанция проверки этой SIM не подтвердилась после сохранения. Телефон уже "
-            "изменён; не устанавливайте более старую версию на эту SIM, пока не "
-            "восстановите состояние (проверка пунктом 4 и сброс пунктом 3)"
+            "此 SIM 的验证凭据保存后未能通过回读校验。手机已被更改；"
+            "在恢复状态前请不要为此 SIM 安装更旧版本（先用选项 4 检查，再用选项 3 重置）"
         )
     log("binding", status="verified-evidence", reason="install-verified",
         identity=f"{record['observed']['bundle_identifier']} "
@@ -1221,26 +1212,23 @@ def unresolved_attempt_message(state: dict[str, object], label: object,
     """Отказ отправлять новый пакет, пока исход прошлой попытки не решён."""
     if str(binding.get("reason", "")).startswith("reset"):
         return (
-            f"на {slot_label(state.get('slot'))} прошлый сброс привязки отправлен, но его "
-            "результат не подтверждён: неизвестно, удалила ли iOS пакет. Пока нет подтверждённого "
-            f"сброса, пакет {label} не отправляется. Повторный сброс (пункт 3) безопасен: "
-            "подтверждённый сброс снимает запрет. Телефон не изменён"
+            f"{slot_label(state.get('slot'))} 上一次绑定重置已发送，但结果尚未确认："
+            "无法确定 iOS 是否已删除配置包。在确认重置完成之前，不会发送配置包 "
+            f"{label}。重新执行重置（选项 3）是安全的：确认重置后即可解除限制。手机未做更改"
         )
     identity = binding.get("identity") if isinstance(binding.get("identity"), dict) else {}
     sent = (f"{carrier_name(identity)} {identity.get('bundle_version')}".strip()
-            if identity else "пакет")
+            if identity else "配置包")
     current = carrier_name(state) + " " + str(state.get("bundle_version") or "")
     return (
-        f"на {slot_label(state.get('slot'))} прошлая установка {sent} не доведена до "
-        "подтверждённого состояния: локальная запись осталась «отправлено, результат "
-        f"неизвестен» (сейчас на SIM: {current.strip()}). Пока нет сохранённого "
-        f"подтверждения — квитанции проверки или записи о привязке, — пакет {label} не "
-        "отправляется: ни тот же самый (повтор RETRY), ни другой. Отправка поверх "
-        "неизвестного результата может удалить привязку. Пункт 4 только читает телефон и "
-        "показывает профили: он ничего не записывает и запрет не снимает. Совпадение "
-        "текущего профиля с отправленным подтверждением не считается. Чтобы продолжить, "
-        "выполните сброс (пункт 3): подтверждённый сброс снимает запрет и записывает SIM "
-        "как свободную. Телефон не изменён"
+        f"{slot_label(state.get('slot'))} 上一次安装 {sent} 尚未完成确认："
+        "本地记录仍停留在「已发送，结果未知」"
+        f"（当前 SIM 配置：{current.strip()}）。在没有已保存的确认记录"
+        f"（验证凭据或绑定记录）之前，不会发送配置包 {label}："
+        "无论是同一个配置包（通过 RETRY 重试）还是其他配置包。在结果未知时继续发送"
+        "可能会导致绑定被删除。选项 4 仅读取手机并显示配置，不会写入任何数据，"
+        "也不会解除限制。当前配置与已发送配置一致并不构成确认。如需继续，"
+        "请执行重置（选项 3）：确认重置后会解除限制并将 SIM 标记为空闲。手机未做更改"
     )
 
 
@@ -1371,12 +1359,12 @@ def refuse_downgrade_over_own_package(state: dict[str, object], identifier: obje
             return
         slot = slot_label(state.get("slot"))
         raise BuildError(
-            f"на {slot} сейчас активен ранее установленный пакет {carrier_name(state)} "
-            f"{state.get('bundle_version')}, а {label} — более старая версия. Поверх нашего "
-            "пакета iOS может такую версию не принять: удалить её и включить встроенный "
-            "профиль (так было на iPhone 15 Pro с Telia_dk 68.0 поверх Vodafone_ro 73.0). "
-            "Надёжный порядок: сначала верните исходный профиль (пункт 3), затем "
-            f"установите {label}. Телефон не изменён"
+            f"{slot} 当前生效的是先前安装的配置包 {carrier_name(state)} "
+            f"{state.get('bundle_version')}，而 {label} 是更旧的版本。在现有用户配置包之上，"
+            "iOS 可能会拒绝接受更旧版本，并将其删除后回退到内置配置"
+            "（例如在 iPhone 15 Pro 上将 Telia_dk 68.0 安装在 Vodafone_ro 73.0 之上时就曾如此）。"
+            "可靠做法：请先恢复原始配置（选项 3），然后再安装 "
+            f"{label}。手机未做更改"
         )
     protected = []
     for value in info.get("versions") or []:
@@ -1388,8 +1376,8 @@ def refuse_downgrade_over_own_package(state: dict[str, object], identifier: obje
         wanted = version_tuple(version)
     except BuildError:
         raise BuildError(
-            f"версия {label} не читается, поэтому сравнить её с уже установленным "
-            "пакетом нельзя; установка не начата, телефон не изменён"
+            f"无法读取 {label} 的版本号，因此无法与已安装的配置包进行比较；"
+            "安装尚未开始，手机未做更改"
         ) from None
     if not protected:
         raise BuildError(_unverifiable_binding_message(state, label))
@@ -1400,10 +1388,9 @@ def refuse_downgrade_over_own_package(state: dict[str, object], identifier: obje
 def _unverifiable_binding_message(state: dict[str, object], label: object) -> str:
     """The ledger knows a package exists, but no version of it can be read."""
     return (
-        f"на {slot_label(state.get('slot'))} есть запись об отправленном ранее пакете, но её "
-        f"версию прочитать не удалось. Проверить, примет ли iOS {label} поверх этого пакета, "
-        f"нельзя. Порядок: сначала выполните сброс (пункт 3), затем установите {label}. "
-        "Телефон не изменён"
+        f"{slot_label(state.get('slot'))} 存在先前发送配置包的记录，但无法读取其版本号。"
+        f"无法确认 iOS 是否会在此配置包之上接受 {label}。"
+        f"处理步骤：请先执行重置（选项 3），然后再安装 {label}。手机未做更改"
     )
 
 
@@ -1418,32 +1405,32 @@ def _downgrade_message(state: dict[str, object], info: dict[str, object], label:
         if identity and str(identity.get("bundle_identifier")) == str(original.get("bundle_identifier")) \
                 and original:
             return (
-                f"на {slot} сейчас активен отправленный ранее пакет исходного профиля "
-                f"{live_name} {live_version}, а {label} — более старая версия. iOS может не "
-                "принять такую версию поверх пакета. Надёжный порядок: сначала выполните сброс "
-                f"(пункт 3) — он удаляет пакет, — затем установите {label}. Телефон не изменён"
+                f"{slot} 当前生效的是先前发送的原始配置包 "
+                f"{live_name} {live_version}，而 {label} 是更旧的版本。iOS 可能不会在"
+                "已有配置包之上接受更旧版本。可靠做法：请先执行重置"
+                f"（选项 3）以移除配置包，然后再安装 {label}。手机未做更改"
             )
         return (
-            f"на {slot} сейчас активен ранее установленный пакет {live_name} "
-            f"{live_version}, а {label} — более старая версия. Поверх нашего "
-            "пакета iOS может такую версию не принять: удалить её и включить встроенный "
-            "профиль (так было на iPhone 15 Pro с Telia_dk 68.0 поверх Vodafone_ro 73.0). "
-            "Надёжный порядок: сначала верните исходный профиль (пункт 3), затем "
-            f"установите {label}. Телефон не изменён"
+            f"{slot} 当前生效的是先前安装的配置包 {live_name} "
+            f"{live_version}，而 {label} 是更旧的版本。在现有用户配置包之上，"
+            "iOS 可能会拒绝接受更旧版本，并将其删除后回退到内置配置"
+            "（例如在 iPhone 15 Pro 上将 Telia_dk 68.0 安装在 Vodafone_ro 73.0 之上时就曾如此）。"
+            "可靠做法：请先恢复原始配置（选项 3），然后再安装 "
+            f"{label}。手机未做更改"
         )
     recorded_name = str(identity.get("bundle_identifier", "")).removeprefix("com.apple.")
     return (
-        f"на {slot} записан отправленный ранее пакет {recorded_name} "
-        f"{identity.get('bundle_version', '')}, а сейчас определяется {live_name} "
-        f"{live_version}. Привязка пакета к SIM не подтверждена, поэтому более старая версия "
-        f"{label} не отправляется. Порядок: сначала выполните сброс (пункт 3), затем "
-        f"установите {label}. Телефон не изменён"
+        f"{slot} 记录有先前发送的配置包 {recorded_name} "
+        f"{identity.get('bundle_version', '')}，但当前检测到的是 {live_name} "
+        f"{live_version}。由于配置包与 SIM 的绑定状态未经确认，不会发送更旧版本 "
+        f"{label}。处理步骤：请先执行重置（选项 3），然后再安装 "
+        f"{label}。手机未做更改"
     )
 
 
 def require_model(overview: dict[str, object]) -> None:
     if not str(overview.get("hardware", "")).strip() or not str(overview.get("product", "")).strip():
-        raise BuildError("iPhone не сообщил модель и плату; без этого установка запрещена")
+        raise BuildError("iPhone 未报告机型和主板信息；缺少该信息时禁止安装")
 
 
 def require_suitable(profile: dict[str, object], phone: dict[str, object]) -> None:
@@ -1455,8 +1442,8 @@ def require_suitable(profile: dict[str, object], phone: dict[str, object]) -> No
     score, _ = profile_compatibility(bundle_path(str(profile["path"])), phone)
     if score == UNSUITABLE_SCORE:
         raise BuildError(
-            f"{profile.get('label')} не содержит настроек для платы {board_short(phone.get('hardware'))} "
-            f"этого iPhone ({phone.get('product')}); установка запрещена, телефон не изменён"
+            f"{profile.get('label')} 不包含适用于此 iPhone（{phone.get('product')}）"
+            f"主板 {board_short(phone.get('hardware'))} 的配置；禁止安装，手机未做更改"
         )
 
 
@@ -1478,28 +1465,28 @@ def bundle_path(relative: str) -> Path:
     if str(relative).startswith("cdn/"):
         cdn = _cdn_integration()
         if cdn is None:
-            raise BuildError("динамический провайдер недоступен")
+            raise BuildError("动态目录提供程序不可用")
         try:
             return cdn.dynamic_bundle(str(relative))
         except Exception as exc:
-            raise BuildError(f"не удалось получить оригинальный пакет: {exc}") from exc
+            raise BuildError(f"无法获取原始配置包：{exc}") from exc
     if str(relative).startswith("recovery/"):
         root = (state_root() / "recovery").resolve()
         path = (state_root() / relative).resolve()
         if root not in path.parents:
-            raise BuildError("недопустимый путь пакета восстановления")
+            raise BuildError("无效的恢复包路径")
         return path
     path = (resource_root() / "embedded_catalog" / relative).resolve()
     root = (resource_root() / "embedded_catalog").resolve()
     if root not in path.parents:
-        raise BuildError("недопустимый путь встроенного пакета")
+        raise BuildError("无效的内置配置包路径")
     return path
 
 
 def audit_entry(entry: dict[str, object]) -> str:
     files, info = read_bundle(bundle_path(str(entry["path"])))
     if info.get("CFBundleIdentifier") != entry["identifier"]:
-        raise BuildError("имя встроенного профиля не совпадает")
+        raise BuildError("内置配置文件标识不匹配")
     verify_apple_signatures(files)
     return str(info["CFBundleVersion"])
 
@@ -1761,11 +1748,11 @@ def remember_baseline(
         if legacy:
             if not allow_legacy_prompt:
                 return None
-            print("Найдена старая запись исходного профиля без точной привязки к SIM:",
-                  f"{legacy['bundle_identifier']} {legacy['bundle_version']}.")
-            print("Используйте её только если уверены, что запись относится к этой SIM.")
+            print("找到一条未精确绑定到当前 SIM 的旧原始配置记录：",
+                  f"{legacy['bundle_identifier']} {legacy['bundle_version']}。")
+            print("请仅在确认该记录确实属于此 SIM 时使用。")
             try:
-                approved = input("Использовать старую запись? Введите YES: ").strip() == "YES"
+                approved = input("是否使用该旧记录？请输入 YES：").strip() == "YES"
             except EOFError:
                 approved = False
             if not approved:
@@ -1828,7 +1815,7 @@ def save_recovery_bundle(state: dict[str, object], source: Path,
     """
     source = Path(source).resolve()
     if not source.is_dir() or source.is_symlink():
-        raise BuildError('пакет восстановления отсутствует или является ссылкой')
+        raise BuildError('恢复包不存在或是符号链接')
     root = recovery_dir(state)
     _recover_recovery_commit(root)
     folder = 'pending' if pending else 'bundle'
@@ -1851,7 +1838,7 @@ def save_recovery_bundle(state: dict[str, object], source: Path,
                 and saved.get('digest') == digest
                 and saved.get('selector_sha256') == record['selector_sha256']):
             return target.relative_to(state_root()).as_posix()
-        raise BuildError('слот восстановления уже содержит другой пакет; откат/очистка не завершены')
+        raise BuildError('恢复槽位中已包含其他配置包；回滚或清理尚未完成')
     make_private_dir(root)
     shutil.copytree(source, target, symlinks=False)
     write_receipt(metadata_path, record)
@@ -1938,11 +1925,11 @@ def commit_recovery_bundle(state: dict[str, object]) -> None:
     target = root / 'bundle'
     metadata = root / 'metadata.json'
     if not pending.is_dir() or not pending_meta.is_file():
-        raise BuildError('нет подготовленной pending-точки восстановления')
+        raise BuildError('不存在已准备好的 pending 恢复点')
     saved = json.loads(pending_meta.read_text(encoding='utf-8'))
     from carrier_semantics import bundle_digest
     if saved.get('digest') != bundle_digest(pending):
-        raise BuildError('pending-точка восстановления повреждена')
+        raise BuildError('pending 恢复点已损坏')
     archive: Path | None = None
     moved_active = False
     if target.exists():
@@ -2008,10 +1995,10 @@ def recovery_owner(record: dict[str, object]) -> tuple[str, dict[str, object], s
         return 'legacy', {}, ''
     device = record.get('device')
     if not isinstance(device, dict):
-        return 'damaged', {}, 'поле device имеет неверный формат'
+        return 'damaged', {}, 'device 字段格式无效'
     missing = [key for key in RECOVERY_OWNER_KEYS if not str(device.get(key) or '').strip()]
     if missing:
-        return 'damaged', {}, 'в поле device нет ' + ', '.join(missing)
+        return 'damaged', {}, 'device 字段缺少 ' + ', '.join(missing)
     return 'valid', device, ''
 
 
@@ -2030,37 +2017,37 @@ def _recovery_bundle_state(state: dict[str, object], *, pending: bool):
     relative = target.relative_to(state_root()).as_posix()
     # A dangling symlink is not "nothing stored": it must stay visible as damage.
     if metadata.is_symlink() or target.is_symlink():
-        return 'damaged', None, 'пакет восстановления или метаданные являются ссылкой'
+        return 'damaged', None, '恢复包或元数据是符号链接'
     if not metadata.exists() and not target.exists():
         return 'absent', None, ''
     try:
         saved = json.loads(metadata.read_text(encoding='utf-8'))
     except FileNotFoundError:
-        return 'damaged', None, 'нет файла метаданных'
+        return 'damaged', None, '缺少元数据文件'
     except OSError:
-        return 'damaged', None, 'метаданные не читаются'
+        return 'damaged', None, '无法读取元数据'
     except UnicodeDecodeError:
-        return 'damaged', None, 'метаданные не читаются'
+        return 'damaged', None, '无法读取元数据'
     except json.JSONDecodeError:
-        return 'damaged', None, 'метаданные повреждены'
+        return 'damaged', None, '元数据已损坏'
     if not isinstance(saved, dict):
-        return 'damaged', None, 'метаданные имеют неверный формат'
+        return 'damaged', None, '元数据格式无效'
     if saved.get('selector_sha256') != selector_digest(state):
-        return 'damaged', None, 'запись относится к другой SIM'
+        return 'damaged', None, '记录属于另一张 SIM'
     if saved.get('bundle') != relative or not target.is_dir() or target.is_symlink():
-        return 'damaged', None, 'пакет восстановления отсутствует или является ссылкой'
+        return 'damaged', None, '恢复包不存在或是符号链接'
     from carrier_semantics import bundle_digest
     try:
         current = bundle_digest(target)
     except Exception:
-        return 'damaged', None, 'пакет восстановления не читается'
+        return 'damaged', None, '无法读取恢复包'
     if not str(saved.get('digest') or ''):
-        return 'damaged', None, 'в метаданных нет контрольной суммы'
+        return 'damaged', None, '元数据缺少校验和'
     if saved.get('digest') != current:
-        return 'damaged', None, 'контрольная сумма пакета не совпадает'
+        return 'damaged', None, '配置包校验和不匹配'
     owner_state, _owner, owner_reason = recovery_owner(saved)
     if owner_state == 'damaged':
-        return 'damaged', None, 'метаданные устройства восстановления повреждены: ' + owner_reason
+        return 'damaged', None, '恢复设备元数据已损坏：' + owner_reason
     return 'valid', dict(saved, path=saved['bundle']), ''
 
 
@@ -2089,13 +2076,13 @@ def save_rollback_package(
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
-        raise BuildError("не удалось прочитать сохранённый исходный профиль") from exc
+        raise BuildError("无法读取已保存的原始配置") from exc
     if data.get("selector_sha256") != selector_digest(state) or data.get("original") != original:
-        raise BuildError("исходный профиль SIM изменился во время подготовки")
+        raise BuildError("准备期间 SIM 的原始配置发生了变化")
     root = state_root().resolve()
     prepared = package_dir.resolve()
     if root not in prepared.parents:
-        raise BuildError("обратный пакет находится вне защищённого каталога")
+        raise BuildError("回滚包位于受保护目录之外")
     data["rollback"] = {
         "package": prepared.relative_to(root).as_posix(),
         "bundle_identifier": str(profile["identifier"]),
@@ -2153,14 +2140,14 @@ def cached_rollback_package(
         "path": "",
         "identifier": str(rollback.get("bundle_identifier", "")),
         "version": str(rollback.get("bundle_version", "")),
-        "label": str(rollback.get("label", "сохранённый обратный пакет")),
+        "label": str(rollback.get("label", "已保存的回滚包")),
         "legacy": False,
         "channel": str(rollback.get("channel", "stable")),
         # Old baseline records did not persist the catalog marker.  The
         # prepared manifest's build is still an exact provenance claim; use it
         # rather than treating a legacy cached fallback as build-agnostic.
         "catalog_build": str(rollback.get("catalog_build", "") or prepared_build),
-        "compatibility": "заранее подготовленный обратный пакет",
+        "compatibility": "预先准备的回滚包",
     }
     return profile, package_dir
 
@@ -2232,7 +2219,7 @@ def _remove_prepared_dir(path: Path) -> None:
     except ValueError:
         relative = None
     if relative is None or len(relative.parts) < 3 or relative.parts[0] not in CACHE_NAMES:
-        raise BuildError("отказ удалить каталог вне кэша пакетов")
+        raise BuildError("拒绝删除配置包缓存之外的目录")
     shutil.rmtree(target)
 
 
@@ -2251,18 +2238,18 @@ def prepare_package(entry: dict[str, object], state: dict[str, object]) -> Path:
         shutil.copytree(source, donor_override, symlinks=False)
         if bundle_digest(donor_override) != expected_digest:
             shutil.rmtree(snapshot, ignore_errors=True)
-            raise BuildError("пакет восстановления изменился после проверки; установка не начата")
+            raise BuildError("恢复包在校验后发生变化；安装尚未开始")
     dynamic = isinstance(entry.get("cdn"), dict)
     started = time.perf_counter()
     if dynamic:
-        label = str(entry.get("label", entry.get("identifier", "пакет")))
+        label = str(entry.get("label", entry.get("identifier", "配置包")))
         integration = _cdn_integration()
         try:
             cached = integration.cached_bundle(str(entry.get("path", ""))) if integration else None
         except Exception:
             cached = None
-        print(("  Пакет " + label + (": проверяю локальный кеш…" if cached else
-               ": скачиваю оригинальный пакет с Apple CDN…")), flush=True)
+        print(("  配置包 " + label + ("：正在检查本地缓存..." if cached else
+               "：正在从 Apple CDN 下载原始配置包...")), flush=True)
     digest = selector_digest(state)
     key = re.sub(r"[^a-z0-9-]", "-", str(entry["key"]).lower())
     profile_material = "\0".join(str(entry.get(name, "")) for name in (
@@ -2288,16 +2275,15 @@ def prepare_package(entry: dict[str, object], state: dict[str, object]) -> Path:
             if dynamic:
                 try:
                     size = sum(path.stat().st_size for path in prepared.rglob("*") if path.is_file())
-                    print(f"  Пакет готов: {entry.get('label', entry.get('identifier', ''))} "
-                          f"({size} байт, {time.perf_counter() - started:.1f} с)", flush=True)
+                    print(f"  配置包就绪：{entry.get('label', entry.get('identifier', ''))}"
+                          f"（{size} 字节，{time.perf_counter() - started:.1f} 秒）", flush=True)
                 except OSError:
-                    print(f"  Пакет готов: {entry.get('label', entry.get('identifier', ''))}", flush=True)
+                    print(f"  配置包就绪：{entry.get('label', entry.get('identifier', ''))}", flush=True)
             return prepared
         if denied is not None:
             raise denied
-        raise BuildError(f"нет доступа на запись к папке {state_root()}. Запустите программу от "
-                         "имени того же пользователя (и так же с правами или без прав администратора), "
-                         "что и в прошлый раз, либо удалите эту папку.")
+        raise BuildError(f"没有目录 {state_root()} 的写入权限。请使用与上次相同的用户"
+                         "身份（以及相同的管理员/非管理员权限）运行程序，或删除该目录后重试。")
     finally:
         if snapshot is not None:
             shutil.rmtree(snapshot, ignore_errors=True)
@@ -2312,21 +2298,21 @@ def _prepare_package_at(output: Path, entry: dict[str, object], state: dict[str,
             manifest = load_manifest(output)
             inspect_package(output, "forward", manifest)
             if sha_selector(manifest) != digest:
-                raise BuildError("кэшированный пакет подготовлен для другой SIM")
+                raise BuildError("缓存的配置包是为另一张 SIM 准备的")
             prepared = package_entry_for(manifest, "forward")
             if (str(prepared.get("bundle_identifier")) != str(entry.get("identifier"))
                     or str(prepared.get("bundle_version")) != str(entry.get("version"))):
-                raise BuildError("кэшированный пакет не совпадает с выбранным профилем")
+                raise BuildError("缓存的配置包与所选配置不匹配")
             if expected_digest and (not sidecar.is_file()
                                     or sidecar.read_text(encoding="utf-8").strip() != expected_digest):
-                raise BuildError("кэшированный пакет не соответствует утверждённому recovery")
+                raise BuildError("缓存的配置包与已确认的恢复点不匹配")
             return output
         except PermissionError:
             raise
         except (BuildError, OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
             # A half-written or damaged cache must not block this SIM forever.
             log("cache_rebuild", reason=str(exc))
-            print("Сохранённая копия пакета повреждена — готовлю её заново.")
+            print("已保存的配置包副本已损坏，正在重新准备。")
             _remove_prepared_dir(output)
     # SIM identifiers stay in memory: v5.6 no longer writes phone-state files.
     args = argparse.Namespace(
@@ -2338,7 +2324,7 @@ def _prepare_package_at(output: Path, entry: dict[str, object], state: dict[str,
         state=dict(state), state_json=None, output=output,
     )
     if build_selection(args) != 0:
-        raise BuildError("не удалось подготовить профиль")
+        raise BuildError("配置包准备失败")
     if expected_digest:
         sidecar.write_text(expected_digest + "\n", encoding="utf-8")
     return output
@@ -2360,7 +2346,7 @@ def carrier_name(line: dict[str, object]) -> str:
 def line_label(line: dict[str, object], index: int | None = None) -> str:
     plmn = str(line.get("mcc", "")) + str(line.get("mnc", ""))
     current = f"{carrier_name(line)} {line.get('bundle_version', '')}".strip()
-    return f"{slot_label(line.get('slot'), index)} · {plmn or 'оператор не определён'} · сейчас {current}"
+    return f"{slot_label(line.get('slot'), index)} · {plmn or '未识别运营商'} · 当前 {current}"
 
 
 def valid_line(line: dict[str, object]) -> bool:
@@ -2377,32 +2363,32 @@ def valid_line(line: dict[str, object]) -> bool:
 def line_status(line: dict[str, object]) -> str:
     if line.get("conflict"):
         if line.get("conflict_reason") == "duplicate":
-            return "недоступно: iPhone сообщил одинаковые данные для двух SIM"
-        return "недоступно: iPhone сообщил противоречивые данные SIM"
+            return "不可用：iPhone 为两张 SIM 报告了相同的数据"
+        return "不可用：iPhone 报告了相互冲突的 SIM 数据"
     missing = []
     if not str(line.get("imsi", "")).strip():
         missing.append("IMSI")
     if not str(line.get("iccid", "")).strip():
         missing.append("ICCID")
     if missing:
-        return "недоступно: iPhone не сообщил " + " и ".join(missing)
+        return "不可用：iPhone 未报告 " + " 和 ".join(missing)
     try:
         normalized_selector(str(line.get("imsi", "")), str(line.get("iccid", "")))
     except BuildError:
-        return "недоступно: iPhone сообщил неполные данные SIM"
-    return "готова"
+        return "不可用：iPhone 报告的 SIM 数据不完整"
+    return "就绪"
 
 
 def show_phone(overview: dict[str, object], catalog: dict[str, object]) -> tuple[dict[str, object] | None, list[dict[str, object]]]:
     family = matching_family(catalog, overview)
     print(f"iPhone: {overview.get('product')} · iOS {overview.get('version')} ({overview.get('build')})")
     if not family:
-        print("ВНИМАНИЕ: для этой модели нет точного встроенного варианта; выбранный профиль может не примениться.")
+        print("警告：此机型没有精确匹配的内置版本；所选配置可能无法生效。")
     lines = list(overview.get("lines", []))
     if not lines:
-        print("iPhone не сообщил активных SIM-линий.")
+        print("iPhone 未报告任何活动的 SIM 线路。")
     else:
-        print("SIM-линии:")
+        print("SIM 线路：")
         for index, line in enumerate(lines, 1):
             print(f"  {index}. {line_label(line, index)} · {line_status(line)}")
     return family, lines
@@ -2411,26 +2397,26 @@ def show_phone(overview: dict[str, object], catalog: dict[str, object]) -> tuple
 def choose_lines(lines: list[dict[str, object]], *, reset: bool = False) -> list[dict[str, object]] | None:
     usable = [line for line in lines if valid_line(line)]
     if not usable:
-        raise BuildError("данные SIM пока недоступны; телефон не изменён")
+        raise BuildError("SIM 数据暂不可用；手机未做更改")
     if len(usable) == 1:
-        print(f"\nВыбрана единственная доступная линия: {line_label(usable[0])}")
+        print(f"\n已选择唯一可用的线路：{line_label(usable[0])}")
         return usable
-    print("\nДля каких SIM вернуть профиль, встроенный в iOS?" if reset
-          else "\nНа какие SIM установить профили?")
+    print("\n要为哪些 SIM 恢复 iOS 内置配置？" if reset
+          else "\n要为哪些 SIM 安装配置？")
     options: list[list[dict[str, object]]] = []
     if len(usable) > 1:
         options.append(usable)
-        print("  1. Все доступные SIM" if reset
-              else "  1. Все доступные SIM — профиль выбирается отдельно для каждой")
+        print("  1. 所有可用的 SIM" if reset
+              else "  1. 所有可用的 SIM — 分别为每张卡选择配置")
     for line in usable:
         options.append([line])
-        print(f"  {len(options)}. Только {line_label(line)} · другую SIM не трогать")
-    raw = input("Номер или Q для отмены: ").strip()
+        print(f"  {len(options)}. 仅 {line_label(line)} · 不改动另一张 SIM")
+    raw = input("请输入编号，或输入 Q 取消：").strip()
     if raw.casefold() == "q" or not raw:
         return None
     if raw.isdigit() and 1 <= int(raw) <= len(options):
         return options[int(raw) - 1]
-    raise BuildError("неизвестный выбор SIM; телефон не изменён")
+    raise BuildError("无效的 SIM 选择；手机未做更改")
 
 
 def is_active_row(row: dict[str, object], line: dict[str, object]) -> bool:
@@ -2443,7 +2429,7 @@ def is_active_row(row: dict[str, object], line: dict[str, object]) -> bool:
 
 
 def is_mts_russia(line: dict[str, object]) -> bool:
-    return operator_name(line) == "МТС"
+    return operator_name(line) == "MTS"
 
 
 def mts_telia_hint(offered: list[dict[str, object]], line: dict[str, object], query: str) -> str:
@@ -2456,8 +2442,8 @@ def mts_telia_hint(offered: list[dict[str, object]], line: dict[str, object], qu
     if any(str(row.get("identifier")) == "com.apple.Telia_dk"
            and str(row.get("version")) in {"68.0", "62.0"} for row in offered):
         return ""
-    text = ("  Telia_dk 68.0 для этой модели нет. В Telia_dk 69–73 другие шифры звонков по Wi-Fi —"
-            " шлюз МТС их не принимает.")
+    text = ("  此机型没有 Telia_dk 68.0。Telia_dk 69–73 使用了不同的 Wi-Fi 通话加密套件——"
+            "MTS 网关不接受这些加密套件。")
     alternatives = []
     for name in ("Vodafone_tr", "Vodafone_ro"):
         rows = sorted((row for row in offered if str(row.get("identifier")) == f"com.apple.{name}"),
@@ -2465,16 +2451,16 @@ def mts_telia_hint(offered: list[dict[str, object]], line: dict[str, object], qu
         if rows:
             alternatives.append(f"{name} {rows[0].get('version')}")
     if alternatives:
-        text += ("\n  Для звонков по Wi-Fi на МТС подойдёт " + " или ".join(alternatives)
-                 + " (имя от сети, но конференции в них идут через сервер Турции или Румынии).")
+        text += ("\n  如需使用 MTS Wi-Fi 通话，可选用 " + " 或 ".join(alternatives)
+                 + "（显示网络自带运营商名，但多方通话经由土耳其或罗马尼亚服务器）。")
     return text
 
 
 # Operators by MCC/MNC of the SIM (the same codes the phone reports for a line).
 OPERATORS = {
-    ("250", "01"): "МТС", ("250", "99"): "Билайн", ("250", "02"): "МегаФон",
+    ("250", "01"): "MTS", ("250", "99"): "Beeline", ("250", "02"): "MegaFon",
     ("250", "20"): "T2", ("250", "11"): "Yota",
-    ("257", "02"): "МТС BY", ("257", "01"): "A1", ("257", "04"): "life:)",
+    ("257", "02"): "MTS BY", ("257", "01"): "A1", ("257", "04"): "life:)",
 }
 
 # Profiles that suit each operator (results of device tests, firmware analysis
@@ -2482,32 +2468,32 @@ OPERATORS = {
 # They head the profile list with a short note; there is no "main"/"backup"
 # label on purpose — the user picks by the notes.
 RECOMMENDED: dict[str, tuple[tuple[str, str | None, str], ...]] = {
-    "МТС": (
+    "MTS": (
         ("Vodafone_tr", None,
-         "имя от сети, SMS по Wi-Fi, USSD через IMS, Wi-Fi-звонки и в роуминге; конференции через Турцию"),
+         "显示网络运营商名，支持 Wi-Fi SMS、IMS USSD、漫游 Wi-Fi 通话；多方通话经由土耳其"),
         ("Telia_dk", "68.0",
-         "конференции через МТС; надпись «Norlys», SMS в авиарежиме не работают, нет роуминга"),
-        ("Telia_dk", "62.0", "как 68.0, но надпись «TELIA»"),
+         "多方通话经由 MTS；状态栏显示「Norlys」，飞行模式下无法发 SMS，不支持漫游"),
+        ("Telia_dk", "62.0", "与 68.0 相同，但状态栏显示「TELIA」"),
         ("Vodafone_ro", None,
-         "имя от сети, SMS по Wi-Fi; конференции через Румынию, нет роуминга и USSD через IMS"),
+         "显示网络运营商名，支持 Wi-Fi SMS；多方通话经由罗马尼亚，不支持漫游和 IMS USSD"),
     ),
     # Ufone_pk is gone on purpose: Preconditions=None without
     # RequirePreconditionsWhenMandatory breaks incoming VoLTE calls on Beeline
     # (SIP logs, 2026-11-18).  Every Beeline entry below rang on a real call.
-    "Билайн": (
-        ("Ncell_np", None, "HD-голос EVS, SMS и USSD через IMS, конференции через Билайн; APN «web» не правится"),
-        ("MobiCom_mn", None, "как Ncell_np: HD-голос EVS, SMS и USSD через IMS; APN «internet» не правится"),
-        ("MTN_cy", None, "HD-голос EVS, правка APN; SMS и USSD не через IMS, нет переключателя VoLTE"),
-        ("Vodafone_hu", None, "HD-голос EVS, правка APN; конференции через Венгрию"),
+    "Beeline": (
+        ("Ncell_np", None, "HD Voice EVS，支持 IMS SMS 和 USSD，多方通话经由 Beeline；APN「web」不可编辑"),
+        ("MobiCom_mn", None, "与 Ncell_np 类似：HD Voice EVS，支持 IMS SMS 和 USSD；APN「internet」不可编辑"),
+        ("MTN_cy", None, "HD Voice EVS，可编辑 APN；SMS 和 USSD 不走 IMS，无 VoLTE 开关"),
+        ("Vodafone_hu", None, "HD Voice EVS，可编辑 APN；多方通话经由匈牙利"),
     ),
-    "МегаФон": (
-        ("MTN_cy", None, "HD-голос EVS, правка APN; много отзывов"),
-        ("Ncell_np", None, "HD-голос EVS, USSD через IMS; APN «web» не правится"),
+    "MegaFon": (
+        ("MTN_cy", None, "HD Voice EVS，可编辑 APN；用户反馈良好"),
+        ("Ncell_np", None, "HD Voice EVS，支持 IMS USSD；APN「web」不可编辑"),
     ),
-    "T2": (("MTN_cy", None, "5G и VoLTE, правка APN"),),
-    "Yota": (("MTN_cy", None, "сеть МегаФона: HD-голос EVS, правка APN"),),
-    "МТС BY": (("Telia_dk", None, "5G, VoLTE и HD-голос EVS, конференции через МТС BY"),),
-    "life:)": (("MTS_ua", None, "5G; VoLTE у life официально не запущен"),),
+    "T2": (("MTN_cy", None, "支持 5G 与 VoLTE，可编辑 APN"),),
+    "Yota": (("MTN_cy", None, "使用 MegaFon 网络：HD Voice EVS，可编辑 APN"),),
+    "MTS BY": (("Telia_dk", None, "支持 5G、VoLTE 与 HD Voice EVS，多方通话经由 MTS BY"),),
+    "life:)": (("MTS_ua", None, "支持 5G；life:) 尚未正式上线 VoLTE"),),
 }
 
 
@@ -2673,22 +2659,22 @@ def profile_warnings(row: dict[str, object], line: dict[str, object]) -> list[st
     if (is_mts_russia(line) and str(row.get("identifier")) != "com.apple.MTS_ru"
             and not mts_wifi_calling(row, line)):
         warnings.append(
-            f"С {row['label']} звонков по Wi-Fi на МТС не будет: шлюз МТС принимает только шифры "
-            "AES-128/SHA2-256/DH14 или AES-256/SHA1/DH14, а в этом профиле их нет. "
-            "5G и VoLTE это не касается. Для звонков по Wi-Fi на МТС подходят Vodafone_tr, "
-            "Vodafone_ro и Telia_dk 62.0/68.0."
+            f"使用 {row['label']} 将无法在 MTS 上使用 Wi-Fi 通话：MTS 网关仅接受 "
+            "AES-128/SHA2-256/DH14 或 AES-256/SHA1/DH14 加密套件，此配置不包含这些套件。"
+            "这不影响 5G 和 VoLTE。支持 MTS Wi-Fi 通话的配置有 Vodafone_tr、"
+            "Vodafone_ro 以及 Telia_dk 62.0/68.0。"
         )
-    if operator_name(line) == "Билайн" and breaks_beeline_incoming(row, line):
+    if operator_name(line) == "Beeline" and breaks_beeline_incoming(row, line):
         warnings.append(
-            "С этим профилем входящие звонки на Билайне не проходят: звонящий слышит "
-            "„абонент недоступен“. Выберите профиль с пометкой ★."
+            "使用此配置会导致 Beeline 无法接听来电：主叫方会听到「用户无法接通」。"
+            "请选择带有 ★ 标记的配置。"
         )
     editable, internet = apn_editable(row, line)
     if not editable and internet:
         warnings.append(
-            f"В {row['label']} правка APN недоступна: останется APN профиля «{internet}», "
-            "свой APN оператора прописать не получится. На Билайне интернет с чужим APN работает; "
-            "если у вас не заработает — выберите профиль с правкой APN."
+            f"{row['label']} 不支持编辑 APN：将固定使用配置自带的 APN「{internet}」，"
+            "无法手动填写本运营商的 APN。Beeline 使用第三方 APN 通常可正常上网；"
+            "若您的网络无法上网，请选择支持编辑 APN 的配置。"
         )
     return warnings
 
@@ -2698,7 +2684,7 @@ def choice_warnings(row: dict[str, object], line: dict[str, object]) -> None:
     for text in warnings:
         print("\n  ⚠ " + text)
     if warnings:
-        print("  Отменить можно на следующем шаге: не вводите INSTALL.")
+        print("  可在下一步取消：不要输入 INSTALL。")
 
 
 def choose_profile(profiles: list[dict[str, object]], line: dict[str, object]) -> dict[str, object] | None:
@@ -2717,31 +2703,31 @@ def choose_profile(profiles: list[dict[str, object]], line: dict[str, object]) -
         pages = max(1, (len(rows) + PROFILE_PAGE - 1) // PROFILE_PAGE)
         page = min(page, pages - 1)
         shown = rows[page * PROFILE_PAGE:(page + 1) * PROFILE_PAGE]
-        print(f"\n" + ("Рекомендуемые пакеты" if not full_catalog else "Все доступные пакеты")
-              + f" для {line_label(line)}")
-        print(f"Только версии с настройками для этого iPhone (плата {board}); "
-              f"совместимых пакетов: {len(offered)}.")
+        print(f"\n" + ("推荐配置包" if not full_catalog else "所有可用配置包")
+              + f" · 适用于 {line_label(line)}")
+        print(f"仅显示包含此 iPhone 适配配置的版本（主板 {board}）；"
+              f"兼容配置包数：{len(offered)}。")
         if not full_catalog:
-            print(f"Показаны только рекомендации для {operator}. "
-                  "Полный каталог открывается отдельной командой A."
+            print(f"当前仅显示适用于 {operator} 的推荐配置。"
+                  "输入 A 可查看完整目录。"
                   if recommended else
-                  "Для этой линии нет рекомендованных пакетов; введите A для полного каталога.")
+                  "此线路暂无推荐配置；请输入 A 查看完整目录。")
         if mts:
-            print("Wi-Fi-звонки на МТС дают только профили с пометкой «Wi-Fi-звонки на МТС».")
-        print(f"Поиск: {query or 'все'} · найдено {len(rows)} · страница {page + 1}/{pages}")
+            print("仅带有「MTS Wi-Fi 通话」标记的配置支持 MTS Wi-Fi 通话。")
+        print(f"搜索：{query or '全部'} · 找到 {len(rows)} 项 · 第 {page + 1}/{pages} 页")
         for index, row in enumerate(shown, 1):
             notes = []
             if id(row) in notes_for:
                 notes.append(f"★ {notes_for[id(row)]}")
             if is_active_row(row, line):
-                notes.append("активен")
+                notes.append("当前生效")
             if any(str(other["identifier"]) == str(row["identifier"])
                    and _offer_rank(other) > _offer_rank(row) for other in offered):
-                notes.append("проверенная старая версия" if row.get("tested", True) else "старая версия")
+                notes.append("经验证的旧版本" if row.get("tested", True) else "旧版本")
             elif row.get("legacy"):
-                notes.append("старая версия")
+                notes.append("旧版本")
             if mts and mts_wifi_calling(row, line):
-                notes.append("Wi-Fi-звонки на МТС")
+                notes.append("MTS Wi-Fi 通话")
             if row.get("compatibility"):
                 notes.append(str(row["compatibility"]))
             suffix = " · " + ", ".join(notes) if notes else ""
@@ -2749,15 +2735,15 @@ def choose_profile(profiles: list[dict[str, object]], line: dict[str, object]) -
         if not rows and query:
             hidden = [row for row in profiles if profile_matches_query(row, query)]
             if hidden:
-                print(f"  Для этого iPhone подходящих версий нет. Есть {len(hidden)} для других моделей "
-                      f"iPhone — на плату {board} они не рассчитаны, и программа их не устанавливает.")
+                print(f"  此 iPhone 没有适用版本。另有 {len(hidden)} 个仅适用于其他 iPhone 机型——"
+                      f"它们不支持主板 {board}，程序不会安装。")
         hint = mts_telia_hint(offered, line, query)
         if hint:
             print(hint)
-        print("Команды: номер · N/P страницы · текст или /текст — поиск · C очистить · "
-              + ("A — весь каталог" if not full_catalog else "R — только рекомендации")
-              + " · Q отмена")
-        raw = input("Пакет или поиск: ").strip()
+        print("命令：输入编号 · N/P 翻页 · 文本或 /文本 搜索 · C 清除 · "
+              + ("A 查看完整目录" if not full_catalog else "R 仅看推荐")
+              + " · Q 取消")
+        raw = input("请选择配置包或输入搜索词：").strip()
         if raw.casefold() == "q":
             return None
         if raw.casefold() == "a" and not full_catalog:
@@ -2776,12 +2762,12 @@ def choose_profile(profiles: list[dict[str, object]], line: dict[str, object]) -
             choice_warnings(shown[int(raw) - 1], line)
             return shown[int(raw) - 1]
         elif raw.isdigit() and shown:
-            print(f"Нет пакета с номером {raw} на этой странице (1–{len(shown)}). "
-                  "Чтобы искать цифры, введите /" + raw)
+            print(f"当前页没有编号 {raw}（范围 1–{len(shown)}）。"
+                  "如需搜索数字，请输入 /" + raw)
         elif raw:
             query, page = raw, 0
         else:
-            print("Неверный выбор.")
+            print("无效选择。")
 
 
 def _expected_serials(items: list[dict[str, object]]) -> set[str]:
@@ -2837,9 +2823,9 @@ async def _read_states_once(timeout: float = 25) -> dict[str, object]:
         # here would be an await point where a cancellation of this operation can
         # be swallowed, turning a real stop into a timeout.
         task.cancel()
-        raise asyncio.TimeoutError("чтение состояния iPhone не завершилось")
+        raise asyncio.TimeoutError("读取 iPhone 状态超时")
     if task.cancelled():
-        raise LostStateReading("чтение состояния iPhone прервалось при обрыве связи")
+        raise LostStateReading("连接中断，读取 iPhone 状态失败")
     return task.result()
 
 
@@ -2860,13 +2846,13 @@ async def _read_states_waiting(timeout: float = 25) -> dict[str, object]:
         except (LostStateReading, OSError, asyncio.TimeoutError, PyMobileDevice3Exception) as exc:
             last_error = exc
         except RuntimeError as exc:
-            if "не найден по USB" not in str(exc):
+            if "未通过 USB 检测到" not in str(exc):
                 raise
             last_error = exc
         if loop.time() >= deadline:
-            detail = f": {explain_error(last_error)}" if last_error else ""
+            detail = f"：{explain_error(last_error)}" if last_error else ""
             raise BuildError(
-                "iPhone не вернулся по USB до повторной проверки; операция не начата" + detail)
+                "重新校验前 iPhone 未通过 USB 恢复连接；操作尚未开始" + detail)
         await asyncio.sleep(POLL_INTERVAL)
 
 
@@ -2959,7 +2945,7 @@ def _now() -> str:
 
 def _short_profile(line: dict[str, object] | None) -> str:
     if not line:
-        return "линия не найдена"
+        return "未找到线路"
     return f"{carrier_name(line)} {line.get('bundle_version', '')}".strip()
 
 
@@ -2989,24 +2975,24 @@ def confirm_retry(previous: dict[str, object], items: list[dict[str, object]]) -
     """A previous identical attempt was never confirmed: explain and ask explicitly."""
     phase = str(previous.get("phase", ""))
     when = str(previous.get("started_utc", ""))[:16].replace("T", " ")
-    print("\nВНИМАНИЕ: такой же план уже запускался" + (f" ({when} UTC)" if when else "")
-          + " и не был подтверждён.")
+    print("\n警告：相同的安装计划之前已运行过" + (f"（{when} UTC）" if when else "")
+          + "，且尚未确认完成。")
     if phase:
-        print(f"  Последний этап: {PHASE_RU.get(phase, phase)}.")
-    print("  Сейчас на iPhone:")
+        print(f"  最后阶段：{PHASE_RU.get(phase, phase)}。")
+    print("  iPhone 当前状态：")
     for item in items:
         print(f"    {slot_label(item['state'].get('slot'))}: {_short_profile(item['state'])}"
-              f" (нужен {item['profile']['label']})")
-    print("RETRY разрешает повтор только тогда, когда запись этой попытки уже разрешена.")
-    print("Сама перезагрузка и совпадение текущего профиля с отправленным запрет не снимают:")
-    print("ответьте Q, проверьте профили пунктом 4, при необходимости выполните сброс")
-    print("пунктом 3 — он снимает запрет и записывает SIM как свободную.")
+              f"（目标 {item['profile']['label']}）")
+    print("仅当此次尝试的记录状态已解除时，RETRY 才会允许重试。")
+    print("单纯重启或当前配置与已发送配置一致并不能解除限制：")
+    print("请回复 Q，使用选项 4 检查配置，如有需要请使用选项 3 执行重置——")
+    print("重置会解除限制并将 SIM 标记为空闲。")
     if os.environ.get("CARRIER_TUI") == "1":
         # Textual has no blocking stdin prompt.  Refuse the unsafe retry and
         # surface the explanation in the TUI instead of hanging a worker.
         log("retry_prompt", phase=phase, accepted=False, mode="tui")
         return False
-    answer = input("Для повторной отправки введите RETRY (или Q): ").strip()
+    answer = input("如需重新发送，请输入 RETRY（或输入 Q 取消）：").strip()
     log("retry_prompt", phase=phase, accepted=answer == "RETRY")
     return answer == "RETRY"
 
@@ -3025,8 +3011,8 @@ async def _send_recovery_wait_unlock(payload: bytes, expected_serial: str | None
     deadline = loop.time() + (ROLLBACK_UNLOCK_TIMEOUT if timeout is None else timeout)
 
     def expired() -> BuildError:
-        return BuildError('iPhone не разблокирован; пакет восстановления не отправлялся. '
-                          'Разблокируйте iPhone и повторно выберите откат.')
+        return BuildError('iPhone 尚未解锁；恢复包未发送。'
+                          '请解锁 iPhone 后重新选择回滚。')
 
     while True:
         try:
@@ -3042,7 +3028,7 @@ async def _send_recovery_wait_unlock(payload: bytes, expected_serial: str | None
             while True:
                 if loop.time() >= deadline:
                     raise expired() from exc
-                print('Разблокируйте iPhone для продолжения восстановления; пакет ещё не отправлен.')
+                print('请解锁 iPhone 以继续恢复；配置包尚未发送。')
                 await asyncio.sleep(min(POLL_INTERVAL, max(0, deadline - loop.time())))
                 if loop.time() >= deadline:
                     raise expired() from exc
@@ -3084,7 +3070,7 @@ async def execute_plan(
         _require_same_device(original, fresh)
         if (original.get("udid") and fresh.get("udid")
                 and str(original.get("udid")) != str(fresh.get("udid"))):
-            raise BuildError("после подтверждения подключён другой iPhone; установка не выполнялась")
+            raise BuildError("确认后连接了另一台 iPhone；未执行安装")
         manifest = load_manifest(package_dir)
         matches = [
             line for line in fresh.get("lines", [])
@@ -3092,14 +3078,14 @@ async def execute_plan(
         ]
         if len(matches) != 1:
             raise BuildError(
-                f"{slot_label(original.get('slot'))} не найдена по точному селектору SIM; "
-                "установка не выполнялась"
+                f"无法按精确 SIM 选择器找到 {slot_label(original.get('slot'))}；"
+                "未执行安装"
             )
         state = matches[0]
         if operation in ('update-bindings', 'rollback-bindings') and any(state.get(k) != original.get(k) for k in ('bundle_identifier','bundle_version','mcc','mnc')):
             if operation == 'update-bindings':
-                raise BuildError("текущий профиль SIM изменился после подтверждения UPDATE; телефон не изменён")
-            raise BuildError("текущий профиль SIM изменился после подготовки восстановления; пакет не отправлялся")
+                raise BuildError("确认 UPDATE 后 SIM 的当前配置发生了变化；手机未做更改")
+            raise BuildError("准备恢复后 SIM 的当前配置发生了变化；配置包未发送")
         _require_manifest_target(manifest, state, required=True)
         if remember_original:
             # Installation (not a return to the original): re-check the package
@@ -3115,10 +3101,10 @@ async def execute_plan(
         if _is_active(state, entry, exact=exact_active) and not profile.get("content_update"):
             current_version = str(state.get("bundle_version", ""))
             if current_version and current_version != str(entry["bundle_version"]):
-                print(f"{slot_label(state.get('slot'))}: уже активна более новая версия "
-                      f"{carrier_name(state)} {current_version}; установка {profile['label']} не нужна.")
+                print(f"{slot_label(state.get('slot'))}: 已生效更新版本 "
+                      f"{carrier_name(state)} {current_version}；无需安装 {profile['label']}。")
             else:
-                print(f"{slot_label(state.get('slot'))}: {profile['label']} уже активен; установка не нужна.")
+                print(f"{slot_label(state.get('slot'))}: {profile['label']} 已生效；无需安装。")
             continue
         # An unresolved attempt blocks any new send, including the menu item 7
         # restore path: a revert entry point must not route around it.
@@ -3129,7 +3115,7 @@ async def execute_plan(
         items.append({"state": state, "profile": profile, "manifest": manifest,
                       "payload": payload, "entry": entry, "exact": exact_active})
     if not items:
-        print("Все выбранные профили уже активны; телефон не изменён.")
+        print("所选配置均已生效，手机未做更改。")
         return 0
 
     # Every entry that can write a package refuses while a previous attempt is
@@ -3187,7 +3173,7 @@ async def execute_plan(
             if not confirm_retry(latest_receipt(batch_key), items):
                 for item in items:
                     restore_not_started(item)
-                print("Отменено; телефон не изменён.")
+                print("已取消，手机未做更改。")
                 return 0
             marker.unlink(missing_ok=True)
         if receipt_path.exists():
@@ -3264,15 +3250,15 @@ async def execute_plan(
         for index, item in enumerate(items):
             label = slot_label(item["state"].get("slot"))
             if sent:
-                print("Проверяю соединение перед следующей SIM...")
+                print("正在检查下一张 SIM 的连接状态...")
                 if not await wait_for_selected_lines(items):
-                    reason = "соединение с iPhone не восстановилось после предыдущей SIM"
+                    reason = "上一张 SIM 处理后与 iPhone 的连接未恢复"
                     for rest in items[index:]:
                         not_sent.append((rest, reason))
                         restore_not_started(rest)
-                    print(f"{label}: пакет не отправлен — {reason}.")
+                    print(f"{label}: 配置包未发送 — {reason}。")
                     break
-            print(f"Установка: {label} → {item['profile']['label']}...")
+            print(f"正在安装：{label} → {item['profile']['label']}...")
             async def recheck():
                 try:
                     current = await _read_states_waiting(25)
@@ -3291,13 +3277,13 @@ async def execute_plan(
                 ]
                 if len(current_matches) != 1:
                     raise BuildError(
-                        f"{label}: точный селектор SIM больше не найден перед отправкой; "
-                        "пакет не отправлялся"
+                        f"{label}: 发送前无法再找到精确的 SIM 选择器；"
+                        "配置包未发送"
                     )
                 if operation in ('update-bindings', 'rollback-bindings') and any(current_matches[0].get(k) != item['state'].get(k) for k in ('bundle_identifier','bundle_version','mcc','mnc')):
                     if operation == 'update-bindings':
-                        raise BuildError("текущий профиль SIM изменился перед отправкой UPDATE; пакет не отправлялся")
-                    raise BuildError("текущий профиль SIM изменился перед восстановлением; пакет не отправлялся")
+                        raise BuildError("发送 UPDATE 前 SIM 的当前配置发生了变化；配置包未发送")
+                    raise BuildError("恢复前 SIM 的当前配置发生了变化；配置包未发送")
                 _require_manifest_target(item["manifest"], current_matches[0], required=True)
             try:
                 await recheck()
@@ -3306,7 +3292,7 @@ async def execute_plan(
                 for rest in items[index:]:
                     not_sent.append((rest, reason))
                     restore_not_started(rest)
-                print(f"{label}: пакет не отправлен — {reason}")
+                print(f"{label}: 配置包未发送 — {reason}")
                 break
             try:
                 serial = str(item["state"].get("udid", "")) or None
@@ -3320,7 +3306,7 @@ async def execute_plan(
                 # The percentage bar of pymobiledevice3 is not shown (it stays at
                 # 0 % for carrier bundles), so the transfer is reported by this
                 # line and the outcome is proven later from the SIM state.
-                print(f"{label}: передача пакета завершена, iPhone ответил «Complete».")
+                print(f"{label}: 配置包传输完成，iPhone 已回复「Complete」。")
             except InstallRejectedError as exc:
                 rejected.append((item, scrub(exc)))
                 # installd refused before CommCenter: nothing of this package
@@ -3336,7 +3322,7 @@ async def execute_plan(
                 sent.append(item)
                 uncertain.append(item)
                 log("send", slot=item["state"].get("slot"), result="uncertain", reason=str(exc))
-                print("Соединение службы закрылось после отправки. Повторной отправки не будет.")
+                print("发送后服务连接已关闭。不会重复发送。")
             except BuildError as exc:
                 # PreTransferConnectionError and device-selection errors happen
                 # before any byte of the package reached the phone.
@@ -3347,7 +3333,7 @@ async def execute_plan(
                     # previous binding state instead of leaving it "pending".
                     restore_not_started(rest)
                 log("send", slot=item["state"].get("slot"), result="not_sent", reason=str(exc))
-                print(f"{label}: пакет не отправлен — {reason}")
+                print(f"{label}: 配置包未发送 — {reason}")
                 break
             _save_safely("partially_installed" if len(sent) < len(items) else "installed")
     except BaseException as exc:
@@ -3362,42 +3348,42 @@ async def execute_plan(
         marker.unlink(missing_ok=True)
         for item, _reason in rejected + not_sent:
             restore_not_started(item)
-        print("\nНичего не установлено; перезагрузка не нужна.")
+        print("\n未安装任何配置；无需重启。")
         for item, reason in rejected + not_sent:
             print(f"  {slot_label(item['state'].get('slot'))}: {reason}")
         return 2
 
     _save_safely("sent_unconfirmed" if uncertain else "installed")
     if uncertain:
-        print("Жду восстановления USB-службы перед единственной перезагрузкой...")
+        print("正在等待 USB 服务恢复，随后执行一次重启...")
         if not await wait_for_selected_lines(sent, timeout=AFTER_SEND_TIMEOUT):
             _save_after_send("awaiting_manual_restart")
-            print("USB-служба пока недоступна. Перезагрузите iPhone вручную один раз, разблокируйте его")
-            print("и выберите пункт 4 для проверки. Установку повторять не нужно.")
+            print("USB 服务暂不可用。请手动重启 iPhone 一次，解锁设备")
+            print("后使用选项 4 检查状态。无需重复安装。")
             return 3
-    print("Пакеты отправлены. Перезагружаю iPhone один раз...")
+    print("配置包已发送，正在重启 iPhone 一次...")
     try:
         await restart_once(expected_serial=str(sent[0]["state"].get("udid", "")) or None)
     except (RestartResultUnknownError, ConnectionTerminatedError):
         # Diagnostics connection normally disappears as the restart begins.
-        print("Команда перезагрузки принята; соединение с iPhone закрылось.")
+        print("重启指令已被接收；与 iPhone 的连接已断开。")
     except (PreTransferConnectionError, RestartRefusedError) as exc:
         _save_after_send("awaiting_manual_restart", error=scrub(str(exc)))
         log("restart", result="not_done", reason=str(exc))
         if isinstance(exc, RestartRefusedError):
-            print("iPhone не принял команду перезагрузки.")
+            print("iPhone 未接受重启指令。")
         else:
-            print("iPhone не появился для команды перезагрузки.")
-        print("Перезагрузите его вручную один раз, разблокируйте и выберите пункт 4.")
-        print("Пакеты повторно отправлять не нужно.")
+            print("未检测到可供发送重启指令的 iPhone。")
+        print("请手动重启 iPhone 一次，解锁后使用选项 4 检查。")
+        print("无需重新发送配置包。")
         return 3
     _save_safely("restart_requested")
     rebooted = await wait_for_reboot(_expected_serials(sent))
     log("restart", result="observed" if rebooted else "not_observed")
     if rebooted:
-        print("iPhone перезагружается. Разблокируйте его, когда он включится...")
+        print("iPhone 正在重启。开机后请解锁设备...")
     else:
-        print("iPhone не отключился после команды перезагрузки; проверяю текущее состояние...")
+        print("发送重启指令后 iPhone 未断开连接；正在检查当前状态...")
     verified, last_seen = await wait_for_plan(sent, timeout=None if rebooted else POLL_INTERVAL * 3)
     receipt["after"] = [safe_state(state) for state in verified.values()]
     missing = [item for item in sent if str(item["manifest"]["selector_sha256"]) not in verified]
@@ -3405,17 +3391,17 @@ async def execute_plan(
         seen=[_short_profile(line) for line in last_seen.values()])
     if not rebooted:
         _save_after_send("restart_not_observed")
-        print("ВНИМАНИЕ: перезагрузка не обнаружена, поэтому результат не окончательный.")
+        print("警告：未检测到重启，因此结果尚未最终确认。")
         for item in sent:
             seen = last_seen.get(str(item["manifest"]["selector_sha256"]))
-            print(f"  {slot_label(item['state'].get('slot'))}: сейчас "
-                  f"{_short_profile(seen) if seen else 'iPhone не ответил'}")
-        print("Перезагрузите iPhone вручную один раз, разблокируйте и проверьте пунктом 4.")
-        print("Пакеты повторно отправлять не нужно.")
+            print(f"  {slot_label(item['state'].get('slot'))}: 当前 "
+                  f"{_short_profile(seen) if seen else 'iPhone 未响应'}")
+        print("请手动重启 iPhone 一次，解锁后使用选项 4 检查。")
+        print("无需重新发送配置包。")
         return 3
     binding_problems: list[str] = []
     if verified:
-        print("После перезагрузки подтверждены:")
+        print("重启后已确认生效：")
         for state in verified.values():
             print(f"  {slot_label(state.get('slot'))}: {_short_profile(state)}")
         # The identity iOS actually reports after the restart is the only
@@ -3450,29 +3436,29 @@ async def execute_plan(
                 # The record that protects the SIM is durable, so the outcome is
                 # reported accurately instead of claiming the protection is lost.
                 binding_problems.append(
-                    f"  {slot_label(state.get('slot'))}: квитанция проверки не сохранилась, "
-                    "но запись привязки сохранена — защита от более старой версии действует; "
-                    "освободите место на диске")
+                    f"  {slot_label(state.get('slot'))}: 验证凭据未能保存，"
+                    "但绑定记录已保存——防降级保护仍然生效；"
+                    "请释放磁盘空间")
     if binding_problems:
         # The phone is already changed: these warnings must not depend on any
         # further write succeeding, or a full disk would hide the outcome.
-        print("ВНИМАНИЕ: профиль установлен и подтверждён, но локальное состояние сохранено не полностью.")
+        print("警告：配置已安装并确认生效，但本地状态未完整保存。")
         for line in binding_problems:
             print(line)
-        print("Пакеты повторно отправлять не нужно. Не устанавливайте на эти SIM более")
-        print("старую версию, пока не восстановите состояние (проверка пунктом 4 и сброс пунктом 3).")
+        print("无需重新发送配置包。在恢复本地状态之前，请勿为这些 SIM")
+        print("安装更旧版本（先使用选项 4 检查，再使用选项 3 重置）。")
         _save_after_send("verified_binding_not_saved")
     if missing:
         _save_after_send("unconfirmed_after_restart" if not verified else "partially_verified")
-        print("НЕ ПОДТВЕРЖДЕНО (повторной отправки не было):")
+        print("未确认生效（未执行重复发送）：")
         for item in missing:
             seen = last_seen.get(str(item["manifest"]["selector_sha256"]))
-            print(f"  {slot_label(item['state'].get('slot'))}: нужен {item['profile']['label']}, "
-                  f"сейчас {_short_profile(seen) if seen else 'iPhone не ответил'}")
-        print("Если iPhone был заблокирован, разблокируйте его и проверьте пунктом 4.")
-        print("Если iOS оставила прежний профиль, повтор возможен только после того, как")
-        print("запись этой попытки разрешена: проверка пунктом 4, при необходимости сброс")
-        print("пунктом 3. Сама перезагрузка и совпадение профиля запрет не снимают.")
+            print(f"  {slot_label(item['state'].get('slot'))}: 目标 {item['profile']['label']}，"
+                  f"当前 {_short_profile(seen) if seen else 'iPhone 未响应'}")
+        print("如果 iPhone 处于锁定状态，请解锁后使用选项 4 检查。")
+        print("如果 iOS 仍保留原配置，需先解除此次尝试的锁定状态后才能重试：")
+        print("请使用选项 4 检查，必要时使用选项 3 执行重置。单纯重启或配置一致")
+        print("不会解除该限制。")
     else:
         if not binding_problems:
             _save_after_send("verified" if not (rejected or not_sent) else "partially_verified")
@@ -3480,9 +3466,9 @@ async def execute_plan(
         else:
             _save_after_send("verified_binding_not_saved")
     for item, reason in rejected + not_sent:
-        print(f"  {slot_label(item['state'].get('slot'))}: не установлено — {reason}")
+        print(f"  {slot_label(item['state'].get('slot'))}: 未安装 — {reason}")
     if not missing and not rejected and not not_sent and not binding_problems:
-        print("Готово.")
+        print("完成。")
         return 0
     return 3
 
@@ -3491,7 +3477,7 @@ def current_profiles(catalog: dict[str, object]) -> None:
     overview = asyncio.run(read_states())
     log_overview(overview)
     show_phone(overview, catalog)
-    print("Проверка завершена; запись не выполнялась.")
+    print("检查完成；未执行写入操作。")
 
 
 def show_apn_help() -> None:
@@ -3508,7 +3494,7 @@ def audit_catalog(catalog: dict[str, object]) -> None:
         except BuildError as exc:
             # Lean builds intentionally have no embedded full roots; audit
             # every available donor instead of aborting before the loop.
-            print(f"  ПРЕДУПРЕЖДЕНИЕ: полный каталог {root} отсутствует: {exc}")
+            print(f"  警告：完整目录 {root} 缺失：{exc}")
     seen: set[str] = set()
     failures: list[str] = []
     for entry in entries:
@@ -3519,13 +3505,13 @@ def audit_catalog(catalog: dict[str, object]) -> None:
             audit_entry(entry)
         except Exception as exc:
             failures.append(f"{entry.get('label', entry['path'])}: {exc}")
-            print(f"  ОШИБКА: {failures[-1]}")
+            print(f"  错误：{failures[-1]}")
         if len(seen) % 100 == 0:
-            print(f"  Проверено: {len(seen)}")
+            print(f"  已检查：{len(seen)}")
     log("audit", checked=len(seen), failed=len(failures))
     if failures:
-        raise BuildError(f"проверено {len(seen)}, не прошли проверку: {len(failures)}; телефон не изменён")
-    print(f"Проверено профилей: {len(seen)}, все подписи Apple в порядке. Телефон не изменён.")
+        raise BuildError(f"已检查 {len(seen)} 个，校验失败：{len(failures)}；手机未做更改")
+    print(f"已检查配置文件：{len(seen)} 个，所有 Apple 签名均有效。手机未做更改。")
 
 
 def already_active(line: dict[str, object], profile: dict[str, object], *,
@@ -3537,15 +3523,14 @@ def already_active(line: dict[str, object], profile: dict[str, object], *,
     slot = slot_label(line.get("slot"))
     if str(line.get("bundle_version", "")) != str(profile.get("version", "")):
         if restore:
-            print(f"{slot}: уже активна более новая версия {carrier_name(line)} "
-                  f"{line.get('bundle_version', '')}; возврат не нужен.")
+            print(f"{slot}: 已生效更新版本 {carrier_name(line)} "
+                  f"{line.get('bundle_version', '')}；无需恢复。")
         else:
-            print(f"{slot}: уже активна более новая версия {carrier_name(line)} "
-                  f"{line.get('bundle_version', '')}, {profile['label']} не ставится. Чтобы перейти "
-                  "на более старую версию того же оператора, сначала верните исходный профиль "
-                  "(пункт 3), затем установите её.")
+            print(f"{slot}: 已生效更新版本 {carrier_name(line)} "
+                  f"{line.get('bundle_version', '')}，不会安装 {profile['label']}。如需切换到"
+                  "同一运营商的更旧版本，请先恢复原始配置（选项 3），然后再安装。")
     else:
-        print(f"{slot}: {profile['label']} уже активен; установка не нужна.")
+        print(f"{slot}: {profile['label']} 已生效；无需安装。")
     return True
 
 
@@ -3578,8 +3563,8 @@ def build_plan(
             original = load_baseline(line)
             if original is None:
                 raise BuildError(
-                    f"для {slot_label(line.get('slot'))} нет исходного baseline; "
-                    "безопасное обновление с сохранением отката невозможно"
+                    f"{slot_label(line.get('slot'))} 缺少原始基线记录（baseline）；"
+                    "无法在保留回滚能力的情况下安全更新"
                 )
             # UPDATE/ROLLBACK have a separate, verified pre-update recovery
             # donor. The native baseline remains historical evidence and must
@@ -3592,15 +3577,15 @@ def build_plan(
             original = remember_baseline(
                 line, allow_current=True, allow_legacy_prompt=allow_legacy_prompt)
         if original is None:
-            raise BuildError(f"для {slot_label(line.get('slot'))} не удалось сохранить исходный профиль")
+            raise BuildError(f"无法为 {slot_label(line.get('slot'))} 保存原始配置")
         rollback_profile = exact_profile(profiles, original)
         if rollback_profile is None:
             rollback_profile = compatible_original_profile(profiles, original)
         if rollback_profile is None:
             name = str(original.get("bundle_identifier", "?")).removeprefix("com.apple.")
             raise BuildError(
-                f"для {slot_label(line.get('slot'))} нельзя заранее подготовить откат "
-                f"{name} {original.get('bundle_version', '')}; установка не начата"
+                f"无法为 {slot_label(line.get('slot'))} 预先准备回滚包 "
+                f"{name} {original.get('bundle_version', '')}；安装尚未开始"
             )
         audit_entry(rollback_profile)
         rollback_dir = prepare_package(rollback_profile, line)
@@ -3608,13 +3593,13 @@ def build_plan(
         if (str(rollback_profile.get("identifier")) != str(original.get("bundle_identifier"))
                 or str(rollback_profile.get("version")) != str(original.get("bundle_version"))):
             print(
-                f"{slot_label(line.get('slot'))}: точного исходного пакета "
+                f"{slot_label(line.get('slot'))}: 未找到精确原始配置包 "
                 f"{str(original.get('bundle_identifier', '?')).removeprefix('com.apple.')} "
-                f"{original.get('bundle_version', '')} нет; для безопасного отката подготовлен "
-                f"{rollback_profile['label']}."
+                f"{original.get('bundle_version', '')}；已准备好安全回滚 "
+                f"{rollback_profile['label']}。"
             )
         else:
-            print(f"{slot_label(line.get('slot'))}: обратный пакет {rollback_profile['label']} подготовлен.")
+            print(f"{slot_label(line.get('slot'))}: 回滚包 {rollback_profile['label']} 已准备就绪。")
         plan.append((line, profile, forward))
     return plan
 
@@ -3623,20 +3608,20 @@ def confirm_plan(
     plan: list[tuple[dict[str, object], dict[str, object], Path]], word: str,
     *, remember_original: bool, operation: str,
 ) -> int:
-    print("\nПлан:")
+    print("\n执行计划：")
     for line, profile, _ in plan:
-        warning = " · старая версия" if profile.get("legacy") else ""
+        warning = " · 旧版本" if profile.get("legacy") else ""
         print(f"  {slot_label(line.get('slot'))} → {profile['label']}{warning}")
     foreign = [line for line, _, _ in plan if str(line.get("mcc", "")) not in {"250", "257"}]
     if foreign:
-        print("\nВНИМАНИЕ: выбрана SIM не России/Беларуси:")
+        print("\n警告：已选择非俄罗斯/白俄罗斯 SIM：")
         for line in foreign:
             print(f"  {line_label(line)}")
-        if input("Чтобы подтвердить выбор иностранной SIM, введите FOREIGN: ").strip() != "FOREIGN":
-            print("Отменено; телефон не изменён.")
+        if input("如需确认选择境外 SIM，请输入 FOREIGN：").strip() != "FOREIGN":
+            print("已取消，手机未做更改。")
             return 0
-    if input(f"Для одной установки на линию и одной перезагрузки введите {word}: ").strip() != word:
-        print("Отменено; телефон не изменён.")
+    if input(f"每条线路仅安装一次并重启一次，请输入 {word} 确认：").strip() != word:
+        print("已取消，手机未做更改。")
         return 0
     return asyncio.run(execute_plan(
         plan, remember_original=remember_original, operation=operation,
@@ -3682,7 +3667,7 @@ def ios_capabilities(version: object, *, channel: str = "stable",
     install = read and parsed >= IOS_STABLE_WRITE_FLOOR
     warning = ""
     if beta:
-        warning = "Beta iOS: выполнены технические проверки, но сборка экспериментальная"
+        warning = "Beta 版 iOS：已完成技术校验，但该系统版本属于测试版"
     return {
         "read": read,
         "fetch": read,
@@ -3694,8 +3679,8 @@ def ios_capabilities(version: object, *, channel: str = "stable",
         "warning": warning,
         "floor": ".".join(map(str, IOS_STABLE_WRITE_FLOOR)),
         "reason": "" if install else (
-            f"запись разрешена только на iOS {IOS_WRITE_LABEL}; "
-            "сборка источника пакета не сравнивается со сборкой iPhone"
+            f"仅支持在 iOS {IOS_WRITE_LABEL} 上执行写入操作；"
+            "配置包来源版本号不与 iPhone 系统版本号直接比对"
         ),
     }
 
@@ -3720,9 +3705,8 @@ def require_supported_ios(overview: dict[str, object]) -> None:
                             build=str(overview.get("build", "")))
     if not caps["install"]:
         raise BuildError(
-            f"на этом iPhone iOS {text} ({overview.get('build', '?')}), а установка "
-            f"разрешена только на iOS {IOS_WRITE_LABEL}. "
-            "Доступны чтение и загрузка пакетов; телефон не изменён"
+            f"此 iPhone 运行的是 iOS {text}（{overview.get('build', '?')}），但仅支持在 "
+            f"iOS {IOS_WRITE_LABEL} 上安装。当前仅允许读取状态与下载配置包；手机未做更改"
         )
 
 def require_profile_installable(profile: dict[str, object], phone: dict[str, object]) -> None:
@@ -3741,8 +3725,8 @@ def _require_same_device(original: dict[str, object], current: dict[str, object]
         actual = current.get(key)
         if expected and str(actual or "") != str(expected):
             raise BuildError(
-                f"идентичность iPhone изменилась после подтверждения ({key}); "
-                "установка/сброс не выполнялись, телефон не изменён"
+                f"确认后 iPhone 设备标识发生变化（{key}）；"
+                "未执行安装/重置，手机未做更改"
             )
 
 
@@ -3753,8 +3737,8 @@ def _require_manifest_target(manifest: dict[str, object], state: dict[str, objec
                if isinstance(manifest.get(key), dict)]
     if required and len(sources) != 2:
         raise BuildError(
-            "подготовленный пакет должен содержать обе записи target и prepared_from; "
-            "точная совместимость с текущей моделью/сборкой не доказана, отправка запрещена"
+            "已准备的配置包必须同时包含 target 和 prepared_from 记录；"
+            "无法证明与当前机型/系统版本精确兼容，禁止发送"
         )
     if not sources:
         return
@@ -3763,17 +3747,17 @@ def _require_manifest_target(manifest: dict[str, object], state: dict[str, objec
         products = target.get("products")
         hardwares = target.get("hardwares")
         if "products" in target and not (isinstance(products, (list, tuple)) and products):
-            raise BuildError("products должен быть непустым списком ProductType; отправка запрещена")
+            raise BuildError("products 必须是非空的 ProductType 列表；禁止发送")
         if "hardwares" in target and not (isinstance(hardwares, (list, tuple)) and hardwares):
-            raise BuildError("hardwares должен быть непустым списком HardwareModel; отправка запрещена")
+            raise BuildError("hardwares 必须是非空的 HardwareModel 列表；禁止发送")
         product_present = bool(target.get("product")) or bool(products)
         hardware_present = bool(target.get("hardware")) or bool(hardwares)
         complete = bool(target.get("version")) and bool(target.get("build"))
         complete = complete and product_present and hardware_present
         if required and not complete:
             raise BuildError(
-                "target/prepared_from не содержит полной модели, платы, версии и сборки; "
-                "точная совместимость не доказана, отправка запрещена"
+                "target/prepared_from 未包含完整的机型、主板、版本和构建号；"
+                "无法证明精确兼容，禁止发送"
             )
     recognized = False
     for target in sources:
@@ -3783,8 +3767,8 @@ def _require_manifest_target(manifest: dict[str, object], state: dict[str, objec
                 recognized = True
                 if str(state.get(field, "")) != str(expected):
                     raise BuildError(
-                        f"подготовленный пакет относится к {key}={expected}, а iPhone сообщает "
-                        f"{state.get(field, '?')}; отправка запрещена"
+                        f"已准备的配置包对应 {key}={expected}，而 iPhone 报告为 "
+                        f"{state.get(field, '?')}；禁止发送"
                     )
         for list_key, field in (("products", "product"), ("hardwares", "hardware")):
             values = target.get(list_key)
@@ -3793,13 +3777,13 @@ def _require_manifest_target(manifest: dict[str, object], state: dict[str, objec
                 normalized = {str(value).casefold() for value in values}
                 if str(state.get(field, "")).casefold() not in normalized:
                     raise BuildError(
-                        f"подготовленный пакет относится к семейству {list_key}, а iPhone "
-                        f"сообщает {field}={state.get(field, '?')}; отправка запрещена"
+                        f"已准备的配置包对应系列 {list_key}，而 iPhone "
+                        f"报告 {field}={state.get(field, '?')}；禁止发送"
                     )
     if required and not recognized:
         raise BuildError(
-            "подготовленный пакет содержит target/prepared_from без модели/платы/сборки; "
-            "точная совместимость не доказана, отправка запрещена"
+            "已准备的配置包中的 target/prepared_from 缺少机型/主板/构建号；"
+            "无法证明精确兼容，禁止发送"
         )
 
 def install_interactive(catalog: dict[str, object], *, both: bool = False) -> int:
@@ -3808,25 +3792,25 @@ def install_interactive(catalog: dict[str, object], *, both: bool = False) -> in
     family, lines = show_phone(overview, catalog)
     require_model(overview)
     require_supported_ios(overview)
-    print("Подбираю профили для этой модели…", flush=True)
+    print("正在为此机型筛选配置…", flush=True)
     profiles = profiles_for(catalog, family, overview)
     usable = [line for line in lines if valid_line(line)]
     if both:
         if len(usable) != 2:
-            raise BuildError("для одновременной привязки нужны две доступные SIM-линии")
+            raise BuildError("同时绑定双卡需要两条可用的 SIM 线路")
         chosen_lines = usable
-        print("\nВыбраны обе SIM. Пакет задаётся отдельно для каждой линии.")
+        print("\n已选择双卡（SIM 1 与 SIM 2）。将为每条线路分别指定配置包。")
     else:
         chosen_lines = choose_lines(lines)
     if not chosen_lines:
-        print("Отменено; телефон не изменён.")
+        print("已取消，手机未做更改。")
         return 0
     plan = build_plan(profiles, chosen_lines)
     if plan is None:
-        print("Отменено; телефон не изменён.")
+        print("已取消，手机未做更改。")
         return 0
     if not plan:
-        print("Телефон не изменён.")
+        print("手机未做更改。")
         return 0
     return confirm_plan(
         plan, "INSTALL", remember_original=True,
@@ -3858,8 +3842,8 @@ def build_restore_plan(
             line, allow_current=False, allow_legacy_prompt=allow_legacy_prompt)
         if original is None:
             raise BuildError(
-                f"для {slot_label(line.get('slot'))} на этом компьютере не сохранён "
-                "исходный пакет; без него безопасный возврат невозможен"
+                f"此电脑未保存 {slot_label(line.get('slot'))} 的原始配置包；"
+                "缺少该记录无法安全恢复"
             )
         profile = exact_profile(profiles, original)
         exact = profile is not None
@@ -3874,18 +3858,17 @@ def build_restore_plan(
         if profile is None:
             name = str(original.get("bundle_identifier", "?")).removeprefix("com.apple.")
             raise BuildError(
-                f"для {slot_label(line.get('slot'))} нет совместимого подписанного "
-                f"исходного пакета {name} {original.get('bundle_version', '')}; "
-                "телефон не изменён"
+                f"未找到适用于 {slot_label(line.get('slot'))} 的兼容已签名原始配置包 "
+                f"{name} {original.get('bundle_version', '')}；手机未做更改"
             )
         if already_active(line, profile, restore=True):
             continue
         refuse_unresolved_attempt(line, profile.get("label"))
         if not exact:
             notes.append(
-                f"{slot_label(line.get('slot'))}: точной версии "
-                f"{original.get('bundle_version', '')} нет; будет отправлен "
-                f"Apple-подписанный {profile['label']}."
+                f"{slot_label(line.get('slot'))}: 未找到精确版本 "
+                f"{original.get('bundle_version', '')}；将发送 "
+                f"Apple 签名的 {profile['label']}。"
             )
         audit_entry(profile)
         package_dir = prepare_package(profile, line)
@@ -3898,21 +3881,20 @@ def restore_interactive(catalog: dict[str, object]) -> int:
     overview = asyncio.run(read_states())
     log_overview(overview)
     family, lines = show_phone(overview, catalog)
-    print("Подбираю профили для этой модели…", flush=True)
+    print("正在为此机型筛选配置…", flush=True)
     profiles = profiles_for(catalog, family, overview)
     chosen_lines = choose_lines(lines)
     if not chosen_lines:
-        print("Отменено; телефон не изменён.")
+        print("已取消，手机未做更改。")
         return 0
     plan = []
     for line in chosen_lines:
         original = remember_baseline(line, allow_current=False)
         if original is None:
             raise BuildError(
-                f"для {slot_label(line.get('slot'))} на этом компьютере не сохранён исходный пакет; "
-                "без него безопасный возврат невозможен. Возможные причины: установка "
-                "делалась на другом компьютере, либо SIM/eSIM перевыпускалась (у неё новый "
-                "IMSI/ICCID, и старый профиль к ней не относится)"
+                f"此电脑未保存 {slot_label(line.get('slot'))} 的原始配置包；"
+                "缺少该记录无法安全恢复。可能原因：安装是在另一台电脑上进行的，"
+                "或者 SIM/eSIM 曾补卡/重新下发（IMSI/ICCID 已变更，旧配置不再匹配）"
             )
         profile = exact_profile(profiles, original)
         exact = profile is not None
@@ -3932,28 +3914,28 @@ def restore_interactive(catalog: dict[str, object]) -> int:
         if profile is None:
             name = str(original.get("bundle_identifier", "?")).removeprefix("com.apple.")
             raise BuildError(
-                f"для {slot_label(line.get('slot'))} нет совместимого подписанного исходного "
-                f"пакета {name} {original.get('bundle_version', '')}; телефон не изменён"
+                f"未找到适用于 {slot_label(line.get('slot'))} 的兼容已签名原始配置包 "
+                f"{name} {original.get('bundle_version', '')}；手机未做更改"
             )
         if already_active(line, profile, restore=True):
             continue
         refuse_unresolved_attempt(line, profile.get("label"))
         if not exact:
             print(
-                f"{slot_label(line.get('slot'))}: точной версии "
-                f"{original.get('bundle_version', '')} нет во встроенном каталоге; "
-                f"будет отправлен Apple-подписанный {profile['label']}. "
-                "Штатная версия той же линии может восстановиться автоматически."
+                f"{slot_label(line.get('slot'))}: 内置目录中未找到精确版本 "
+                f"{original.get('bundle_version', '')}；"
+                f"将发送 Apple 签名的 {profile['label']}。"
+                "该线路的系统默认版本可能会自动恢复。"
             )
         audit_entry(profile)
         package_dir = prepare_package(profile, line)
         save_rollback_package(line, original, profile, package_dir)
         plan.append((line, profile, package_dir))
     if not plan:
-        print("Исходные профили уже активны; телефон не изменён.")
+        print("原始配置均已生效；手机未做更改。")
         return 0
-    print("\nБудет возвращён исходный пакет каждой выбранной SIM.")
-    print("Системная служебная запись может остаться, но выбранный сторонний пакет будет заменён исходным.")
+    print("\n将为每张所选 SIM 恢复原始配置包。")
+    print("系统服务记录可能会保留，但先前安装的第三方配置包将被替换为原始配置。")
     return confirm_plan(
         plan, "RESTORE", remember_original=False, operation="carrier-baseline-restore",
     )
@@ -4286,10 +4268,10 @@ async def execute_reset(items: list[dict[str, object]]) -> int:
         _require_same_device(item["state"], fresh)
         if (item["state"].get("udid") and fresh.get("udid")
                 and str(item["state"].get("udid")) != str(fresh.get("udid"))):
-            raise BuildError("после подтверждения подключён другой iPhone; телефон не изменён")
+            raise BuildError("确认后连接了另一台 iPhone；手机未做更改")
         if _reset_line(fresh, item["digest"]) is None:
-            raise BuildError(f"{slot_label(item['state'].get('slot'))} не найдена по точному "
-                             "селектору SIM; телефон не изменён")
+            raise BuildError(f"无法按精确 SIM 选择器找到 {slot_label(item['state'].get('slot'))}；"
+                             "手机未做更改")
     sent: list[dict[str, object]] = []
     not_sent: list[tuple[dict[str, object], str]] = []
     previous_bindings: dict[str, dict[str, object] | None] = {}
@@ -4305,13 +4287,13 @@ async def execute_reset(items: list[dict[str, object]]) -> int:
     for index, item in enumerate(items):
         label = slot_label(item["state"].get("slot"))
         if sent:
-            print("Проверяю соединение перед следующей SIM...")
+            print("正在检查下一张 SIM 的连接状态...")
             if not await wait_for_selected_lines_by_digest(items):
-                reason = "соединение с iPhone не восстановилось после предыдущей SIM"
+                reason = "上一张 SIM 处理后与 iPhone 的连接未恢复"
                 for rest in items[index:]:
                     not_sent.append((rest, reason))
                     restore_unstarted(rest)
-                print(f"{label}: пакет не отправлен — {reason}.")
+                print(f"{label}: 配置包未发送 — {reason}。")
                 break
         serial = str(item["state"].get("udid", "")) or None
         evidence: dict[str, object] = {}
@@ -4324,10 +4306,10 @@ async def execute_reset(items: list[dict[str, object]]) -> int:
             await asyncio.wait({readiness, watcher}, timeout=RESET_LOG_START_TIMEOUT,
                                return_when=asyncio.FIRST_COMPLETED)
             if not started.is_set() or watcher.done():
-                raise BuildError("наблюдение CommCenter не запущено")
+                raise BuildError("CommCenter 日志监控未启动")
             await asyncio.sleep(RESET_LOG_SETTLE)
             if watcher.done():
-                raise BuildError("наблюдение CommCenter прервалось перед отправкой")
+                raise BuildError("发送前 CommCenter 日志监控中断")
             current = await _read_states_waiting(25)
             _require_same_device(item["state"], current)
             require_supported_ios(current)
@@ -4336,16 +4318,16 @@ async def execute_reset(items: list[dict[str, object]]) -> int:
             if (live_line is not None and expected_live
                     and (str(live_line.get("bundle_identifier", "")) != str(expected_live.get("bundle_identifier", ""))
                          or str(live_line.get("bundle_version", "")) != str(expected_live.get("bundle_version", "")))):
-                raise BuildError("профиль SIM изменился перед отправкой; RESET не начат")
+                raise BuildError("发送前 SIM 配置发生变化；RESET 尚未开始")
             if (serial and str(current.get("udid", "")) != serial) or live_line is None:
-                raise BuildError("iPhone или выбранная SIM изменились перед отправкой")
+                raise BuildError("发送前 iPhone 或所选 SIM 发生变化")
             if watcher.done():
-                raise BuildError("наблюдение CommCenter прервалось перед отправкой")
+                raise BuildError("发送前 CommCenter 日志监控中断")
         except POLL_ERRORS as exc:
             reason = explain_error(exc)
             for rest in items[index:]:
                 not_sent.append((rest, reason))
-            print(f"{label}: пакет не отправлен — {reason}")
+            print(f"{label}: 配置包未发送 — {reason}")
             watcher.cancel()
             with contextlib.suppress(BaseException):
                 await watcher
@@ -4359,7 +4341,7 @@ async def execute_reset(items: list[dict[str, object]]) -> int:
             readiness.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await readiness
-        print(f"Сброс: {label} → отправляю пакет сброса...")
+        print(f"重置：{label} → 正在发送重置包...")
         digest = str(item["digest"])
         # Durable pre-send record: an uncertain RESET is an unfinished
         # operation and must block a later package send until a confirmed
@@ -4387,13 +4369,13 @@ async def execute_reset(items: list[dict[str, object]]) -> int:
             print(f"{label}: {scrub(exc)}")
         except (InstallResultUnknownError, ConnectionTerminatedError):
             sent.append(item)  # harmless to repeat, but never resent blindly here
-            print("Соединение службы закрылось после отправки. Повторной отправки не будет.")
+            print("发送后服务连接已关闭。不会重复发送。")
         except BuildError as exc:
             reason = explain_error(exc)
             for rest in items[index:]:
                 not_sent.append((rest, reason))
                 restore_unstarted(rest)
-            print(f"{label}: пакет не отправлен — {reason}")
+            print(f"{label}: 配置包未发送 — {reason}")
             watcher.cancel()
             with contextlib.suppress(BaseException):
                 await watcher
@@ -4411,39 +4393,39 @@ async def execute_reset(items: list[dict[str, object]]) -> int:
             removed=bool(evidence.get("removed")), no_symlinks=bool(evidence.get("no_symlinks")),
             log_error=evidence.get("log_error", ""))
         if evidence.get("result") is True:
-            print(f"ВНИМАНИЕ: {label}: iOS приняла пакет сброса. Так быть не должно — возможно, "
-                  "изменилась iOS. Проверьте результат после перезагрузки.")
+            print(f"警告：{label}: iOS 接受了重置包。这不符合预期——可能是 "
+                  "iOS 行为发生了变化。请在重启后检查结果。")
     if not sent:
-        print("\nНичего не отправлено; перезагрузка не нужна.")
+        print("\n未发送任何重置包；无需重启。")
         for item, reason in not_sent:
             print(f"  {slot_label(item['state'].get('slot'))}: {reason}")
         return 2
 
-    print("Пакеты сброса отправлены. Перезагружаю iPhone один раз...")
+    print("重置包已发送，正在重启 iPhone 一次...")
     try:
         await restart_once(expected_serial=str(sent[0]["state"].get("udid", "")) or None)
     except (RestartResultUnknownError, ConnectionTerminatedError):
-        print("Команда перезагрузки принята; соединение с iPhone закрылось.")
+        print("重启指令已被接收；与 iPhone 的连接已断开。")
     except (PreTransferConnectionError, RestartRefusedError) as exc:
         log("restart", result="not_done", reason=str(exc))
-        print("iPhone не принял команду перезагрузки." if isinstance(exc, RestartRefusedError)
-              else "iPhone не появился для команды перезагрузки.")
-        print("Перезагрузите его вручную один раз, разблокируйте и проверьте пунктом 4.")
-        print("Повторно отправлять пакет сброса не нужно.")
+        print("iPhone 未接受重启指令。" if isinstance(exc, RestartRefusedError)
+              else "未检测到可供发送重启指令的 iPhone。")
+        print("请手动重启 iPhone 一次，解锁后使用选项 4 检查。")
+        print("无需重新发送重置包。")
         return 3
     rebooted = await wait_for_reboot(_expected_serials(sent))
     log("restart", result="observed" if rebooted else "not_observed")
     if rebooted:
-        print("iPhone перезагружается. Разблокируйте его, когда он включится...")
+        print("iPhone 正在重启。开机后请解锁设备...")
     else:
-        print("iPhone не отключился после команды перезагрузки; проверяю текущее состояние...")
+        print("发送重启指令后 iPhone 未断开连接；正在检查当前状态...")
     done, seen = await wait_for_reset(sent, timeout=None if rebooted else POLL_INTERVAL * 3)
     problems = 0
-    print("\nРезультат:")
+    print("\n结果：")
     for item in sent:
         label = slot_label(item["state"].get("slot"))
         line = seen.get(item["digest"])
-        now = _short_profile(line) if line else "iPhone не ответил"
+        now = _short_profile(line) if line else "iPhone 未响应"
         evidence = item["evidence"]
         log("reset_verify", slot=item["state"].get("slot"), done=item["digest"] in done, after=now,
             rebooted=rebooted)
@@ -4456,38 +4438,38 @@ async def execute_reset(items: list[dict[str, object]]) -> int:
         confirmed = reset_confirmed(evidence, item["digest"] in done, line, rebooted)
         if evidence.get("generic_result") is True:
             problems += 1
-            print(f"  {label}: сейчас {now}. iOS приняла пакет сброса, привязка может остаться.")
-            print("    Верните исходный профиль старым способом: пункт 7.")
+            print(f"  {label}: 当前 {now}。iOS 接受了重置包，原有绑定可能仍然存在。")
+            print("    请使用旧方式恢复原始配置：选项 7。")
         elif not rebooted:
             problems += 1
-            print(f"  {label}: сейчас {now}. Перезагрузка не обнаружена — перезагрузите iPhone "
-                  "вручную и проверьте пунктом 4.")
+            print(f"  {label}: 当前 {now}。未检测到重启——请手动重启 iPhone "
+                  "并使用选项 4 检查。")
         elif item["digest"] not in done:
             problems += 1
-            print(f"  {label}: НЕ ПОДТВЕРЖДЕНО — нужен встроенный {item['expected_label']}, сейчас {now}.")
-            print("    Если iPhone был заблокирован, разблокируйте его и проверьте пунктом 4.")
-            print("    Повтор пункта 3 безопасен; запасной путь — пункт 7.")
+            print(f"  {label}: 未确认 — 需要内置配置 {item['expected_label']}，当前为 {now}。")
+            print("    如果 iPhone 处于锁定状态，请解锁后使用选项 4 检查。")
+            print("    重复执行选项 3 是安全的；备用方案为选项 7。")
         elif not item.get("expected"):
             if removed:
-                print(f"  {label}: журнал iPhone сообщил об удалении привязки; "
-                      f"своего профиля у этой сети в iOS нет (сейчас {now}).")
+                print(f"  {label}: iPhone 日志已报告绑定已移除；"
+                      f"该网络在 iOS 中没有专属配置（当前为 {now}）。")
             else:
                 problems += 1
-                print(f"  {label}: сейчас {now}. Журнал iPhone не подтвердил удаление привязки.")
+                print(f"  {label}: 当前 {now}。iPhone 日志未确认绑定已移除。")
                 if unproven:
-                    print("    У записи журнала не было времени новее отправки: "
-                          "подтверждением она не считается.")
+                    print("    该日志记录的时间戳不晚于发送时间："
+                          "不能作为确认依据。")
         elif removed:
             # Only the selector-scoped deletion line is evidence: it is reported
             # as such, and the profile check proves identifier and version only,
             # not that the active bundle is the built-in one.
-            print(f"  {label}: журнал iPhone сообщил об удалении привязки; на SIM сейчас {now}.")
+            print(f"  {label}: iPhone 日志已报告绑定已移除；SIM 当前为 {now}。")
         else:
             problems += 1
-            print(f"  {label}: сейчас {now}. Удаление привязки не подтверждено журналом iPhone.")
+            print(f"  {label}: 当前 {now}。iPhone 日志未确认绑定已移除。")
             if unproven:
-                print("    У записи журнала не было времени новее отправки: "
-                      "подтверждением она не считается.")
+                print("    该日志记录的时间戳不晚于发送时间："
+                      "不能作为确认依据。")
         if confirmed:
             # Confirmed return: iOS deleted the package bound to this SIM, so a
             # lower version must no longer be refused.  The immutable rollback
@@ -4496,14 +4478,14 @@ async def execute_reset(items: list[dict[str, object]]) -> int:
                 discard_verified_evidence(line)
             else:
                 problems += 1
-                print(f"  {label}: не удалось сохранить подтверждённый сброс привязки; "
-                      "следующая установка может быть заблокирована — повторите пункт 3.")
+                print(f"  {label}: 无法保存已确认的绑定重置记录；"
+                      "后续安装可能会被阻止——请重新执行选项 3。")
     for item, reason in not_sent:
         problems += 1
-        print(f"  {slot_label(item['state'].get('slot'))}: не отправлено — {reason}")
+        print(f"  {slot_label(item['state'].get('slot'))}: 未发送 — {reason}")
     if problems:
         return 3
-    print("Готово.")
+    print("完成。")
     return 0
 
 
@@ -4540,13 +4522,13 @@ def build_reset_items(
         payload = build_reset_payload(bundle_path(str(donor["path"])), selector,
                                       str(donor["identifier"]))
         expected = None
-        expected_label = "общий профиль iOS"
+        expected_label = "iOS 通用配置"
         if native is not None:
             identifier = str(native["identifier"])
             version = native_firmware_version(line, identifier) or ""
             expected = {"bundle_identifier": identifier, "bundle_version": version or "0"}
             expected_label = (f"{identifier.removeprefix('com.apple.')} "
-                              f"{version + ' или новее' if version else ''}").strip()
+                              f"{version + ' 或更高版本' if version else ''}").strip()
         items.append({"state": line, "selector": selector,
                       "digest": selector_digest(line), "payload": payload,
                       "expected_live": {"bundle_identifier": str(line.get("bundle_identifier", "")),
@@ -4561,7 +4543,7 @@ def reset_interactive(catalog: dict[str, object]) -> int:
     _family, lines = show_phone(overview, catalog)
     chosen_lines = choose_lines(lines, reset=True)
     if not chosen_lines:
-        print("Отменено; телефон не изменён.")
+        print("已取消，手机未做更改。")
         return 0
     items = []
     for line in chosen_lines:
@@ -4573,39 +4555,38 @@ def reset_interactive(catalog: dict[str, object]) -> int:
         selector = normalized_selector(str(line.get("imsi", "")), str(line.get("iccid", "")))
         payload = build_reset_payload(bundle_path(str(donor["path"])), selector, str(donor["identifier"]))
         expected = None
-        expected_label = "общий профиль iOS"
+        expected_label = "iOS 通用配置"
         if native is not None:
             identifier = str(native["identifier"])
             version = native_firmware_version(line, identifier) or ""
             expected = {"bundle_identifier": identifier, "bundle_version": version or "0"}
             expected_label = (f"{identifier.removeprefix('com.apple.')} "
-                              f"{version + ' или новее' if version else ''}").strip()
+                              f"{version + ' 或更高版本' if version else ''}").strip()
         items.append({"state": line, "selector": selector, "digest": selector_digest(line),
                       "payload": payload,
                       "expected_live": {"bundle_identifier": str(line.get("bundle_identifier", "")),
                                         "bundle_version": str(line.get("bundle_version", ""))},
                       "expected": expected, "expected_label": expected_label})
-    print("\nВозврат к профилю, встроенному в iOS (удаление привязки пакета):")
+    print("\n恢复 iOS 内置运营商配置（移除配置包绑定）：")
     for item in items:
         line = item["state"]
         note = ""
         if item["expected"] and _is_active(line, item["expected"]):
-            note = " · сейчас уже этот оператор; если привязки нет, ничего не изменится"
-        target = (f"встроенный профиль iOS {item['expected_label']}" if item["expected"]
-                  else "общие настройки iOS (своего профиля у этой сети в iOS нет)")
+            note = " · 当前已为此运营商；若无额外绑定则不会产生变化"
+        target = (f"iOS 内置配置 {item['expected_label']}" if item["expected"]
+                  else "iOS 通用配置（该网络在 iOS 中没有专属配置）")
         print(f"  {line_label(line)} → {target}{note}")
-    print("\nКак это работает: на SIM отправляется пакет её оператора с пустым списком SIM.")
-    print("iOS удаляет пакет, ранее привязанный к этой SIM, а сам новый пакет не принимает.")
-    print("Подтверждением служит только запись журнала iPhone об удалении этой привязки:")
-    print("она называет пакет именно этой SIM, а её время на телефоне новее всего, что было")
-    print("получено до отправки. Запись без сравнимого времени подтверждением не считается.")
-    print("Остаточный риск: запись, созданная до отправки, но доставленная после неё, от новой")
-    print("неотличима по журналу. После перезагрузки")
-    print("программа проверяет читаемые имя и версию профиля; отсутствие других привязок")
-    print("и встроенное происхождение профиля этим не доказываются — по имени и версии")
-    print("встроенный профиль и пакет, привязанный к SIM, неразличимы. Другая SIM не затрагивается.")
-    if input("Для одной отправки на линию и одной перезагрузки введите RESET: ").strip() != "RESET":
-        print("Отменено; телефон не изменён.")
+    print("\n工作原理：向该 SIM 发送一个 SupportedSIMs 列表为空的本运营商配置包。")
+    print("iOS 会删除先前绑定到此 SIM 的用户配置包，同时拒绝接受新的空列表配置包。")
+    print("唯一确认依据是 iPhone 日志中关于移除此绑定的记录：")
+    print("该记录会明确指出此 SIM 的配置包路径，且其设备时间戳晚于发送前收到的所有日志。")
+    print("缺少可比较时间戳的日志记录不视为有效确认。")
+    print("残留风险：发送前生成、发送后才送达的日志记录在日志流中无法与新记录区分。")
+    print("重启后，程序会校验可读的配置名称与版本；仅凭名称和版本无法证明不存在其他绑定")
+    print("或该配置必为系统内置（系统内置配置与绑定到 SIM 的配置在名称和版本上无法区分）。")
+    print("此操作不会影响另一张 SIM。")
+    if input("每条线路仅发送一次并重启一次，请输入 RESET 确认：").strip() != "RESET":
+        print("已取消，手机未做更改。")
         return 0
     return asyncio.run(execute_reset(items))
 
@@ -4649,23 +4630,23 @@ def cache_management_interactive(catalog: dict[str, object]) -> int:
                         cached += 1
                 except Exception:
                     pass
-        print(f"\nМодель: {overview.get('product')} · iOS {overview.get('version')} ({overview.get('build')})")
-        print(f"Пакетов в динамическом каталоге: {len(dynamic)} · в проверенном кеше: {cached}")
+        print(f"\n机型：{overview.get('product')} · iOS {overview.get('version')} ({overview.get('build')})")
+        print(f"动态目录中的配置包数：{len(dynamic)} · 已校验缓存数：{cached}")
     else:
-        print("\niPhone не подключён: доступна только локальная очистка кеша.")
-    print("Baseline и данные восстановления при очистке пакетного кеша не удаляются.")
+        print("\n未连接 iPhone：仅可执行本地缓存清理。")
+    print("清理配置包缓存不会删除原始基线（Baseline）与恢复数据。")
     try:
-        answer = input("Очистить кеш полных пакетов? Введите CLEAR или Enter для отмены: ").strip()
+        answer = input("是否清理完整配置包缓存？请输入 CLEAR 确认，或直接按 Enter 取消：").strip()
     except EOFError:
         answer = ""
     if answer != "CLEAR":
-        print("Отменено; кеш не изменён.")
+        print("已取消，缓存未做更改。")
         return 0
     try:
         from carrier_cdn.paths import cdn_cache_root
         root = cdn_cache_root()
         if not _safe_cache_root(root):
-            print("Небезопасный путь кеша (символическая ссылка); очистка запрещена.")
+            print("不安全的缓存路径（包含符号链接）；禁止清理。")
             return 2
         removed = 0
         if root.is_dir():
@@ -4675,11 +4656,11 @@ def cache_management_interactive(catalog: dict[str, object]) -> int:
                 elif child.is_dir():
                     import shutil
                     shutil.rmtree(child); removed += 1
-        print(f"Кеш пакетов очищен: удалено объектов {removed}. Baseline не затронут.")
+        print(f"配置包缓存已清理：已删除 {removed} 个项目。原始基线未受影响。")
         log("cache_cleared", removed=removed, product=(overview or {}).get("product", ""), build=(overview or {}).get("build", ""))
         return 0
     except OSError as exc:
-        print(f"Ошибка очистки кеша: {explain_error(exc)}")
+        print(f"错误：清理缓存失败：{explain_error(exc)}")
         return 2
 
 
@@ -4703,34 +4684,34 @@ def download_all_interactive(catalog: dict[str, object],
         profiles = []
     integration = _cdn_integration()
     if integration is None:
-        print("Динамический провайдер недоступен.")
+        print("动态目录提供程序不可用。")
         return 2
     dynamic = [row for row in profiles if isinstance(row.get("cdn"), dict)]
     error = integration.last_error()
     if not dynamic and error is not None:
-        print("Не удалось получить динамический каталог: " + explain_error(error))
-        print("Кеш не изменён; повторите попытку позже.")
+        print("无法获取动态目录：" + explain_error(error))
+        print("缓存未做更改；请稍后重试。")
         return 2
     if not dynamic and overview is not None:
-        print("Для этой модели и сборки нет динамических пакетов.")
+        print("此机型和系统版本没有可用的动态配置包。")
         return 0
     provider = integration.provider()
     if overview is None:
         dynamic = provider.profiles(target)
         if not dynamic:
-            print("Для указанной модели и сборки нет динамических пакетов.")
+            print("指定的机型和系统版本没有可用的动态配置包。")
             return 0
     cached = sum(1 for row in dynamic if provider.cached_bundle(str(row.get("path", ""))) is not None)
-    print(f"\nМодель: {target.get('product')} · плата: {target.get('hardware')}")
+    print(f"\n机型：{target.get('product')} · 主板：{target.get('hardware')}")
     print(f"iOS: {target.get('version')} ({target.get('build')})")
-    print(f"Найдено пакетов: {len(dynamic)} · уже в кеше: {cached} · нужно скачать: {len(dynamic)-cached}")
-    print("Полная IPSW не скачивается; сохраняются только оригинальные подписанные пакеты.")
+    print(f"找到配置包：{len(dynamic)} · 已缓存：{cached} · 待下载：{len(dynamic)-cached}")
+    print("不会下载完整的 IPSW 固件；仅保存原始 Apple 签名配置包。")
     try:
-        answer = input("Для скачивания и проверки всех пакетов введите DOWNLOAD: ").strip()
+        answer = input("如需下载并校验所有配置包，请输入 DOWNLOAD：").strip()
     except EOFError:
         answer = ""
     if answer != "DOWNLOAD":
-        print("Отменено; кеш не изменён.")
+        print("已取消，缓存未做更改。")
         return 0
     ok = failed = 0
     for index, row in enumerate(dynamic, 1):
@@ -4742,7 +4723,7 @@ def download_all_interactive(catalog: dict[str, object],
         except Exception as exc:  # noqa: BLE001 - one package must not stop the batch
             failed += 1
             print(f"[{index}/{len(dynamic)}] ERR {label}: {explain_error(exc)}", flush=True)
-    print(f"\nГотово: успешно {ok}, ошибок {failed}, всего {len(dynamic)}.")
+    print(f"\n完成：成功 {ok}，错误 {failed}，总计 {len(dynamic)}。")
     log("download_all", product=target.get("product"), build=target.get("build"),
         total=len(dynamic), ok=ok, failed=failed)
     return 0 if failed == 0 else 2
@@ -4753,22 +4734,22 @@ def run_menu() -> int:
     log("start", platform=f"{platform.system()} {platform.machine()}", python=platform.python_version())
     # The user must see the real folder: it differs between a writable program
     # folder, the fallback in the system data folder, and a complete failure.
-    print(f"\nЖурнал программы: {log_location()}")
+    print(f"\n程序日志：{log_location()}")
     last_result = 0
     while True:
         print(f"\nCarrierSelector v.{APP_VERSION}")
-        print("1. Привязать пакет: выбрать одну SIM или обе")
-        print("2. Обе SIM одновременно: отдельный пакет для каждой")
-        print("3. Вернуть профиль, встроенный в iOS (удалить привязку пакета)")
-        print("4. Текущие профили всех SIM (без записи)")
-        print("5. Проверить встроенные профили (без записи)")
-        print("6. Справка: APN и MMS операторов России и Беларуси")
-        print("7. Вернуть исходный профиль (baseline)")
-        print("8. Скачать все пакеты для модели и установленной сборки iOS")
-        print("9. Кеш операторских пакетов")
-        print("0. Выход")
+        print("1. 绑定配置包：选择单张或双张 SIM")
+        print("2. 同时配置双卡：为每张 SIM 分别选择配置包")
+        print("3. 恢复 iOS 内置配置（移除配置包绑定）")
+        print("4. 查看所有 SIM 当前配置（不写入）")
+        print("5. 校验内置配置文件签名（不写入）")
+        print("6. 帮助：俄罗斯与白俄罗斯运营商 APN 与 MMS 设置")
+        print("7. 恢复原始配置（baseline）")
+        print("8. 下载当前机型和 iOS 版本的全部配置包")
+        print("9. 管理运营商配置包缓存")
+        print("0. 退出")
         try:
-            choice = input("Выберите действие: ").strip()
+            choice = input("请选择操作：").strip()
         except EOFError:
             return last_result
         if choice == "0":
@@ -4793,24 +4774,24 @@ def run_menu() -> int:
             elif choice == "9":
                 last_result = cache_management_interactive(catalog)
             else:
-                print("Неизвестный пункт.")
+                print("未知选项。")
         except EOFError:
             return last_result
         except KeyboardInterrupt:
             last_result = 130
             log("interrupted", action=choice)
-            print("\nДействие прервано (Ctrl+C).")
-            print("Если отправка пакета уже началась, не повторяйте её вслепую:")
-            print("перезагрузите iPhone один раз и проверьте профили пунктом 4.")
+            print("\n操作已中断（Ctrl+C）。")
+            print("如果配置包发送已经开始，请勿盲目重试：")
+            print("请先重启 iPhone 一次，然后使用选项 4 检查当前配置。")
         except Exception as exc:
             last_result = 2
             log("error", action=choice, error=f"{type(exc).__name__}: {exc}",
                 trace="".join(traceback.format_exception(type(exc), exc, exc.__traceback__))[-4000:])
-            print(f"ОШИБКА: {explain_error(exc)}")
-            print("Повторная установка автоматически не выполнялась.")
-            print(f"Журнал для разбора (без номеров SIM): {log_path()}")
+            print(f"错误：{explain_error(exc)}")
+            print("未自动执行重新安装。")
+            print(f"诊断日志（不含 SIM 号码）：{log_path()}")
         try:
-            input("\nНажмите Enter, чтобы вернуться в меню...")
+            input("\n按 Enter 返回主菜单...")
         except EOFError:
             return last_result
 
@@ -4829,5 +4810,5 @@ if __name__ == "__main__":
             raise SystemExit(download_all_interactive(load_catalog(), target))
         raise SystemExit(run_menu())
     except KeyboardInterrupt:
-        print("\nОперация прервана пользователем.", file=sys.stderr)
+        print("\n用户已中断操作。", file=sys.stderr)
         raise SystemExit(130)

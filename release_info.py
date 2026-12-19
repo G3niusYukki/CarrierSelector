@@ -1,7 +1,7 @@
 """Shared release identity; the core protocol version remains independent."""
 APP_VERSION = "7.0.1"
 GUI_VERSION_LABEL = APP_VERSION
-WINDOW_TITLE = f"CarrierSelector {APP_VERSION}"
+WINDOW_TITLE = f"CarrierSelector {APP_VERSION} 汉化版"
 
 # Final-release manifests; the historical RC3/RC4/RC5 files stay untouched.
 MANIFEST_NAME = f"CarrierSelector-{APP_VERSION}-SHA256.txt"
